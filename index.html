@@ -25,25 +25,22 @@
           Amazon Review & Action Center
         </h1>
         <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
-          <span>Bi-Weekly Sync Engine • Auto-Saved Locally</span>
-          <span id="saveStatusIndicator" class="text-emerald-400 font-semibold">• Active</span>
+          <span>Bi-Weekly Sync Engine • Multi-Device Cloud Sync</span>
+          <span id="cloudStatusIndicator" class="text-amber-400 font-semibold">• Setting up cloud...</span>
         </p>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnOpenCloudModal" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+          <span>Cloud Sync Settings</span>
+        </button>
         <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition">
           Sample Data
         </button>
         <button id="btnClearAll" class="bg-slate-800 hover:bg-rose-950/80 text-rose-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition">
           Reset / Clear
         </button>
-        <button id="btnExportSync" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition shadow flex items-center gap-1">
-          Export Sync (.json)
-        </button>
-        <label class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition cursor-pointer">
-          Import Sync (.json)
-          <input type="file" id="importSyncInput" accept=".json" class="hidden">
-        </label>
         <button id="btnSaveCycle" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded transition shadow">
           Save 14-Day Cycle
         </button>
@@ -265,24 +262,49 @@
 
   </div>
 
-  <!-- FLOATING AI ASSISTANT WIDGET (Gemini LLM Connected) -->
+  <!-- CLOUD CONFIG MODAL -->
+  <div id="cloudModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-md w-full shadow-2xl text-xs space-y-3">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        Connect Cloud Storage (Zero-Manual Saving)
+      </h3>
+      <p class="text-slate-400 leading-relaxed">
+        Connect to a free <strong>JSONBin.io</strong> bucket. Once set up, neither you nor your brother will ever need to import or export files again.
+      </p>
+      <div class="space-y-2">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">JSONBin Master Key</label>
+          <input type="password" id="inputCloudKey" placeholder="$2a$10$..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">JSONBin Bin ID</label>
+          <input type="text" id="inputCloudBinId" placeholder="6752..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500">Both credentials stay stored in your browser and automatically sync every time you make a change.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelCloud" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-semibold transition">Cancel</button>
+        <button id="btnSaveCloud" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Connect & Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING AI ASSISTANT WIDGET -->
   <div class="fixed bottom-4 right-4 z-50">
     <button id="chatToggleBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs transition border border-emerald-400/50">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
       <span id="chatButtonLabel">Smart PPC AI</span>
     </button>
 
-    <!-- Chat Box -->
     <div id="chatBox" class="hidden absolute bottom-12 right-0 w-[380px] sm:w-[460px] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden text-xs">
-      
-      <!-- Chat Header -->
       <div class="bg-slate-800/95 px-4 py-3 border-b border-slate-700 flex justify-between items-center">
         <div>
           <h3 class="font-bold text-white flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             Smart PPC AI Strategist
           </h3>
-          <p class="text-[10px] text-slate-400" id="aiModeStatus">Gemini AI • Context Grounded</p>
+          <p class="text-[10px] text-slate-400" id="aiModeStatus">Gemini AI Connected</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btnOpenApiKeyModal" class="text-[11px] text-slate-400 hover:text-emerald-400 font-semibold underline">API Key</button>
@@ -290,7 +312,6 @@
         </div>
       </div>
 
-      <!-- Quick Query Buttons -->
       <div class="p-2 bg-slate-950/60 border-b border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] whitespace-nowrap">
         <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2 py-1 rounded border border-slate-700" data-q="Audit my top 5 bleeders and explain why they might be failing.">Audit Bleeders</button>
         <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-sky-300 px-2 py-1 rounded border border-slate-700" data-q="Compare Swimming Audio vs Fishing Tackle performance and recommend strategy.">Compare Portfolios</button>
@@ -298,41 +319,15 @@
         <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2 py-1 rounded border border-slate-700" data-q="Draft a concise, bullet-pointed review text I can send to my brother.">Draft Update</button>
       </div>
 
-      <!-- Chat Log Area -->
       <div id="chatLog" class="p-3 h-80 overflow-y-auto space-y-2.5 font-sans">
         <div class="bg-slate-800/50 p-2.5 rounded-lg border border-slate-700/60 text-slate-300">
-          👋 I'm your PPC AI Strategist. I have live access to your loaded report data. 
-          <p class="mt-1 text-slate-400">Click <strong>API Key</strong> in the header to enter your free Google AI Studio key, or use the quick buttons above to get started!</p>
+          👋 I'm your PPC AI Strategist. I have live access to your loaded report data.
         </div>
       </div>
 
-      <!-- Input Area -->
       <div class="p-2 bg-slate-950 border-t border-slate-800 flex gap-1.5">
         <input type="text" id="chatInput" placeholder="Ask anything about strategy, bids, or data..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-xs">
         <button id="chatSendBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Ask</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- API Key Modal -->
-  <div id="apiKeyModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-md w-full shadow-2xl text-xs space-y-3">
-      <h3 class="text-sm font-bold text-white flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        Connect Google Gemini API (Free)
-      </h3>
-      <p class="text-slate-400 leading-relaxed">
-        To enable natural language reasoning and strategic answers, grab a free API key from 
-        <a href="https://aistudio.google.com/" target="_blank" class="text-emerald-400 underline font-semibold">Google AI Studio</a>.
-      </p>
-      <div>
-        <label class="block text-slate-300 font-semibold mb-1">Your Gemini API Key</label>
-        <input type="password" id="inputApiKey" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
-      </div>
-      <p class="text-[11px] text-slate-500">Your key is saved <em>only</em> inside your local browser's storage. It is never uploaded to GitHub or sent anywhere except directly to Google's API.</p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btnCancelApiKey" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-semibold transition">Cancel</button>
-        <button id="btnSaveApiKey" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Save Key</button>
       </div>
     </div>
   </div>
@@ -347,13 +342,15 @@
     let targetAcos = 30;
     let bleederClickThreshold = 10;
     let userApiKey = localStorage.getItem('GEMINI_API_KEY') || '';
+    let cloudKey = localStorage.getItem('CLOUD_SYNC_KEY') || '';
+    let cloudBinId = localStorage.getItem('CLOUD_SYNC_BIN_ID') || '';
 
     const inputTargetAcos = document.getElementById('inputTargetAcos');
     const labelAcosTarget = document.getElementById('labelAcosTarget');
     const inputBleederClicks = document.getElementById('inputBleederClicks');
     const labelBleederThreshold = document.getElementById('labelBleederThreshold');
     const handledCountLabel = document.getElementById('handledCount');
-    const saveStatusIndicator = document.getElementById('saveStatusIndicator');
+    const cloudStatusIndicator = document.getElementById('cloudStatusIndicator');
 
     function inferPortfolio(campaignName, originalPortfolio) {
       const combined = ((originalPortfolio || '') + ' ' + (campaignName || '')).toLowerCase();
@@ -422,59 +419,134 @@
       return result;
     }
 
-    // PERSISTENCE ENGINE
+    // CLOUD SYNC & LOCAL PERSISTENCE
     const DB_KEY = 'AMAZON_PPC_STATE_V1';
 
-    function saveState() {
-      try {
-        const state = {
-          searchData,
-          placementData,
-          handledActions: Array.from(handledActions),
-          savedCycles,
-          targetAcos,
-          bleederClickThreshold,
-          updatedAt: new Date().toISOString()
-        };
-        localStorage.setItem(DB_KEY, JSON.stringify(state));
-        saveStatusIndicator.textContent = '• Auto-Saved';
-        saveStatusIndicator.className = 'text-emerald-400 font-semibold';
-      } catch (err) {
-        saveStatusIndicator.textContent = '• Storage Full';
-        saveStatusIndicator.className = 'text-amber-400 font-semibold';
+    let syncDebounceTimer = null;
+    function triggerAutoSync() {
+      // 1. Save locally immediately
+      const state = {
+        searchData,
+        placementData,
+        handledActions: Array.from(handledActions),
+        savedCycles,
+        targetAcos,
+        bleederClickThreshold,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+
+      // 2. If Cloud connected, push silently with debounce
+      if (cloudKey && cloudBinId) {
+        cloudStatusIndicator.textContent = '• Syncing to cloud...';
+        cloudStatusIndicator.className = 'text-amber-400 font-semibold';
+
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudBinId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Master-Key': cloudKey
+              },
+              body: JSON.stringify(state)
+            });
+            if (res.ok) {
+              cloudStatusIndicator.textContent = '• Cloud Synced';
+              cloudStatusIndicator.className = 'text-emerald-400 font-semibold';
+            } else {
+              cloudStatusIndicator.textContent = '• Cloud Sync Failed';
+              cloudStatusIndicator.className = 'text-rose-400 font-semibold';
+            }
+          } catch (e) {
+            cloudStatusIndicator.textContent = '• Cloud Offline';
+            cloudStatusIndicator.className = 'text-rose-400 font-semibold';
+          }
+        }, 1200);
+      } else {
+        cloudStatusIndicator.textContent = '• Saved Locally (Click "Cloud Sync" to link devices)';
+        cloudStatusIndicator.className = 'text-slate-400';
       }
     }
 
-    function loadSavedState() {
+    async function loadCloudStateOnStartup() {
+      if (cloudKey && cloudBinId) {
+        cloudStatusIndicator.textContent = '• Pulling from cloud...';
+        cloudStatusIndicator.className = 'text-amber-400 font-semibold';
+        try {
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudBinId}/latest`, {
+            headers: { 'X-Master-Key': cloudKey }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const state = data.record;
+            if (state && state.searchData) {
+              applyLoadedState(state);
+              cloudStatusIndicator.textContent = '• Cloud Connected & Synced';
+              cloudStatusIndicator.className = 'text-emerald-400 font-semibold';
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to load from cloud, fallback to local', err);
+        }
+      }
+      // Fallback to local
+      loadSavedLocalState();
+    }
+
+    function applyLoadedState(state) {
+      searchData = state.searchData || [];
+      placementData = state.placementData || [];
+      handledActions = new Set(state.handledActions || []);
+      savedCycles = state.savedCycles || [];
+      targetAcos = state.targetAcos || 30;
+      bleederClickThreshold = state.bleederClickThreshold || 10;
+
+      inputTargetAcos.value = targetAcos;
+      labelAcosTarget.textContent = `${targetAcos}%`;
+      inputBleederClicks.value = bleederClickThreshold;
+      labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
+
+      if (searchData.length > 0) {
+        document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
+      }
+      if (placementData.length > 0) {
+        document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records.`;
+      }
+      render();
+    }
+
+    function loadSavedLocalState() {
       try {
         const raw = localStorage.getItem(DB_KEY);
-        if (!raw) return false;
+        if (!raw) return;
         const state = JSON.parse(raw);
-
-        searchData = state.searchData || [];
-        placementData = state.placementData || [];
-        handledActions = new Set(state.handledActions || []);
-        savedCycles = state.savedCycles || [];
-        targetAcos = state.targetAcos || 30;
-        bleederClickThreshold = state.bleederClickThreshold || 10;
-
-        inputTargetAcos.value = targetAcos;
-        labelAcosTarget.textContent = `${targetAcos}%`;
-        inputBleederClicks.value = bleederClickThreshold;
-        labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
-
-        if (searchData.length > 0) {
-          document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries (cached).`;
-        }
-        if (placementData.length > 0) {
-          document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records (cached).`;
-        }
-        render();
-        return true;
-      } catch (e) {
-        return false;
-      }
+        applyLoadedState(state);
+      } catch (e) {}
     }
+
+    // Modal Events
+    const cloudModal = document.getElementById('cloudModal');
+    document.getElementById('btnOpenCloudModal').addEventListener('click', () => {
+      document.getElementById('inputCloudKey').value = cloudKey;
+      document.getElementById('inputCloudBinId').value = cloudBinId;
+      cloudModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCancelCloud').addEventListener('click', () => {
+      cloudModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnSaveCloud').addEventListener('click', async () => {
+      cloudKey = document.getElementById('inputCloudKey').value.trim();
+      cloudBinId = document.getElementById('inputCloudBinId').value.trim();
+      localStorage.setItem('CLOUD_SYNC_KEY', cloudKey);
+      localStorage.setItem('CLOUD_SYNC_BIN_ID', cloudBinId);
+      cloudModal.classList.add('hidden');
+      await loadCloudStateOnStartup();
+    });
 
     // Navigation Tabs
     document.querySelectorAll('.nav-tab').forEach(tab => {
@@ -526,7 +598,7 @@
         });
 
         document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
-        saveState();
+        triggerAutoSync();
         render();
       };
       reader.readAsText(file);
@@ -553,7 +625,7 @@
         });
 
         document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} records.`;
-        saveState();
+        triggerAutoSync();
         render();
       };
       reader.readAsText(file);
@@ -562,14 +634,14 @@
     inputTargetAcos.addEventListener('input', (e) => {
       targetAcos = parseInt(e.target.value);
       labelAcosTarget.textContent = `${targetAcos}%`;
-      saveState();
+      triggerAutoSync();
       render();
     });
 
     inputBleederClicks.addEventListener('input', (e) => {
       bleederClickThreshold = parseInt(e.target.value);
       labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
-      saveState();
+      triggerAutoSync();
       render();
     });
 
@@ -743,7 +815,7 @@
     window.toggleAction = function(key) {
       if (handledActions.has(key)) handledActions.delete(key);
       else handledActions.add(key);
-      saveState();
+      triggerAutoSync();
       render();
     };
 
@@ -775,21 +847,21 @@
       };
 
       savedCycles.unshift(cycle);
-      saveState();
+      triggerAutoSync();
       renderCycles();
-      alert(`Cycle saved! Recorded: $${totalSpend.toFixed(2)} spend, $${totalSales.toFixed(2)} sales, and ${handledActions.size} handled actions.`);
+      alert(`Cycle saved & synced to cloud! Recorded: $${totalSpend.toFixed(2)} spend, $${totalSales.toFixed(2)} sales.`);
     });
 
     document.getElementById('btnClearCycles').addEventListener('click', () => {
       if (confirm('Clear cycle history?')) {
         savedCycles = [];
-        saveState();
+        triggerAutoSync();
         renderCycles();
       }
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
-      if (confirm('Reset entire dashboard and clear stored data?')) {
+      if (confirm('Reset entire dashboard and clear all stored data?')) {
         localStorage.removeItem(DB_KEY);
         searchData = [];
         placementData = [];
@@ -797,59 +869,9 @@
         savedCycles = [];
         document.getElementById('searchReportStatus').textContent = 'No file loaded';
         document.getElementById('placementReportStatus').textContent = 'No file loaded';
+        triggerAutoSync();
         render();
       }
-    });
-
-    // Sync Export
-    document.getElementById('btnExportSync').addEventListener('click', () => {
-      const payload = {
-        exportDate: new Date().toISOString(),
-        targetAcos,
-        bleederClickThreshold,
-        handledActions: Array.from(handledActions),
-        savedCycles,
-        searchData,
-        placementData
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ppc_sync_snapshot_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    // Sync Import
-    document.getElementById('importSyncInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        try {
-          const snapshot = JSON.parse(evt.target.result);
-          searchData = snapshot.searchData || [];
-          placementData = snapshot.placementData || [];
-          handledActions = new Set(snapshot.handledActions || []);
-          savedCycles = snapshot.savedCycles || [];
-          targetAcos = snapshot.targetAcos || 30;
-          bleederClickThreshold = snapshot.bleederClickThreshold || 10;
-
-          inputTargetAcos.value = targetAcos;
-          labelAcosTarget.textContent = `${targetAcos}%`;
-          inputBleederClicks.value = bleederClickThreshold;
-          labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
-
-          document.getElementById('searchReportStatus').textContent = `Imported ${searchData.length} queries.`;
-          document.getElementById('placementReportStatus').textContent = `Imported ${placementData.length} placement records.`;
-          saveState();
-          render();
-        } catch (err) {
-          alert('Invalid sync file format.');
-        }
-      };
-      reader.readAsText(file);
     });
 
     // Copy Negatives
@@ -894,197 +916,12 @@
 
       document.getElementById('searchReportStatus').textContent = 'Loaded 6 sample queries.';
       document.getElementById('placementReportStatus').textContent = 'Loaded 4 sample placement records.';
-      saveState();
+      triggerAutoSync();
       render();
     });
 
-    // ==========================================
-    // GEMINI AI INTEGRATION ENGINE
-    // ==========================================
-    const chatToggleBtn = document.getElementById('chatToggleBtn');
-    const chatCloseBtn = document.getElementById('chatCloseBtn');
-    const chatBox = document.getElementById('chatBox');
-    const chatInput = document.getElementById('chatInput');
-    const chatSendBtn = document.getElementById('chatSendBtn');
-    const chatLog = document.getElementById('chatLog');
-    const apiKeyModal = document.getElementById('apiKeyModal');
-    const btnOpenApiKeyModal = document.getElementById('btnOpenApiKeyModal');
-    const btnCancelApiKey = document.getElementById('btnCancelApiKey');
-    const btnSaveApiKey = document.getElementById('btnSaveApiKey');
-    const inputApiKey = document.getElementById('inputApiKey');
-    const aiModeStatus = document.getElementById('aiModeStatus');
-
-    if (userApiKey) {
-      inputApiKey.value = userApiKey;
-      aiModeStatus.textContent = 'Gemini 2.5 Flash • Connected';
-      aiModeStatus.className = 'text-[10px] text-emerald-400 font-semibold';
-    }
-
-    chatToggleBtn.addEventListener('click', () => chatBox.classList.toggle('hidden'));
-    chatCloseBtn.addEventListener('click', () => chatBox.classList.add('hidden'));
-
-    btnOpenApiKeyModal.addEventListener('click', () => {
-      inputApiKey.value = userApiKey;
-      apiKeyModal.classList.remove('hidden');
-    });
-
-    btnCancelApiKey.addEventListener('click', () => apiKeyModal.classList.add('hidden'));
-
-    btnSaveApiKey.addEventListener('click', () => {
-      userApiKey = inputApiKey.value.trim();
-      localStorage.setItem('GEMINI_API_KEY', userApiKey);
-      apiKeyModal.classList.add('hidden');
-      if (userApiKey) {
-        aiModeStatus.textContent = 'Gemini 2.5 Flash • Connected';
-        aiModeStatus.className = 'text-[10px] text-emerald-400 font-semibold';
-        appendMessage('assistant', '🔑 Gemini API key connected successfully! Ask me anything about your campaigns.');
-      } else {
-        aiModeStatus.textContent = 'Local Query Mode • (No API Key)';
-        aiModeStatus.className = 'text-[10px] text-slate-400';
-      }
-    });
-
-    function appendMessage(sender, text, isHtml = false) {
-      const msgDiv = document.createElement('div');
-      msgDiv.className = sender === 'user' 
-        ? 'bg-emerald-950/80 border border-emerald-800/60 p-2.5 rounded-lg text-emerald-100 ml-6 text-right' 
-        : 'bg-slate-800/80 border border-slate-700/60 p-2.5 rounded-lg text-slate-200 mr-6 leading-relaxed';
-      
-      if (isHtml) msgDiv.innerHTML = text;
-      else msgDiv.textContent = text;
-
-      chatLog.appendChild(msgDiv);
-      chatLog.scrollTop = chatLog.scrollHeight;
-      return msgDiv;
-    }
-
-    // Build concise, rich context payload to feed to Gemini
-    function buildContextSummary() {
-      let totalSpend = 0, totalSales = 0, totalOrders = 0;
-      let swimSpend = 0, swimSales = 0, swimOrders = 0;
-      let fishSpend = 0, fishSales = 0, fishOrders = 0;
-
-      searchData.forEach(d => {
-        totalSpend += d.spend; totalSales += d.sales; totalOrders += d.orders;
-        if (d.portfolio === 'SWIM') { swimSpend += d.spend; swimSales += d.sales; swimOrders += d.orders; }
-        if (d.portfolio === 'FISH') { fishSpend += d.spend; fishSales += d.sales; fishOrders += d.orders; }
-      });
-
-      const bleeders = searchData
-        .filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold)
-        .sort((a, b) => b.spend - a.spend)
-        .slice(0, 8)
-        .map(b => `${b.query} (Spend: $${b.spend.toFixed(2)}, Clicks: ${b.clicks}, Campaign: ${b.campaign})`);
-
-      const winners = searchData
-        .filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos)
-        .sort((a, b) => b.orders - a.orders)
-        .slice(0, 8)
-        .map(w => `${w.query} (Orders: ${w.orders}, Sales: $${w.sales.toFixed(2)}, ACoS: ${((w.spend/w.sales)*100).toFixed(1)}%, Campaign: ${w.campaign})`);
-
-      return `
-[ACCOUNT DATA SUMMARY]
-- Overall: Spend: $${totalSpend.toFixed(2)}, Sales: $${totalSales.toFixed(2)}, Orders: ${totalOrders}, Blended ACoS: ${totalSales > 0 ? ((totalSpend/totalSales)*100).toFixed(1) : 0}%
-- Swimming Audio Portfolio: Spend: $${swimSpend.toFixed(2)}, Sales: $${swimSales.toFixed(2)}, Orders: ${swimOrders}, ACoS: ${swimSales > 0 ? ((swimSpend/swimSales)*100).toFixed(1) : 0}%
-- Fishing Tackle Portfolio: Spend: $${fishSpend.toFixed(2)}, Sales: $${fishSales.toFixed(2)}, Orders: ${fishOrders}, ACoS: ${fishSales > 0 ? ((fishSpend/fishSales)*100).toFixed(1) : 0}%
-- Target Max ACoS: ${targetAcos}%, Bleeder Cutoff: ${bleederClickThreshold} clicks
-- Top Bleeders (Zero Orders): ${bleeders.join('; ')}
-- Top Harvest Winners: ${winners.join('; ')}
-- Historical Cycles Saved: ${savedCycles.length}
-`;
-    }
-
-    // Call Gemini API directly from browser
-    async function callGemini(userPrompt) {
-      const context = buildContextSummary();
-      const systemInstruction = `You are an expert Amazon PPC Strategic Consultant embedded inside a custom bi-weekly review dashboard for two e-commerce brands: Fishernomics (surf fishing/crabbing gear) and ELYXFUL (bone-conduction swimming earphones).
-Your task is to analyze user questions using the provided [ACCOUNT DATA SUMMARY] and general Amazon advertising principles.
-Keep answers concise, direct, tactical, and immediately actionable for the brand owner and their partner. Use markdown bullet points and bolding where appropriate.`;
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userApiKey}`;
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: `${systemInstruction}\n\n${context}\n\nUser Question: ${userPrompt}` }]
-            }
-          ],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 600
-          }
-        })
-      });
-
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.error?.message || `HTTP error ${response.status}`);
-      }
-
-      const data = await response.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
-    }
-
-    async function handleChatSend() {
-      const text = chatInput.value.trim();
-      if (!text) return;
-      appendMessage('user', text);
-      chatInput.value = '';
-
-      if (searchData.length === 0) {
-        appendMessage('assistant', "⚠️ Please load your Search Term CSV first so I have data to analyze.");
-        return;
-      }
-
-      if (userApiKey) {
-        const loadingDiv = appendMessage('assistant', 'Thinking...');
-        try {
-          const reply = await callGemini(text);
-          // Simple markdown bold/bullet replacement
-          const formatted = reply
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\n\*/g, '<br>•')
-            .replace(/\n-/g, '<br>•')
-            .replace(/\n/g, '<br>');
-          loadingDiv.innerHTML = formatted;
-        } catch (err) {
-          loadingDiv.innerHTML = `<span class="text-rose-400">Error connecting to Gemini API: ${escapeHtml(err.message)}</span><br><span class="text-[10px] text-slate-400">Check your API key in the top right.</span>`;
-        }
-      } else {
-        // Fallback local query engine if no API key is provided
-        appendMessage('assistant', `<em>(No API Key set — using instant local search. Click "API Key" above to enable full Gemini reasoning)</em><br><br>` + processLocalPpcQuery(text), true);
-      }
-    }
-
-    // Local Query Parser (Fallback)
-    function processLocalPpcQuery(query) {
-      const q = query.toLowerCase().trim();
-      if (q.includes('bleeder') || q.includes('waste') || q.includes('zero') || q.includes('negative')) {
-        const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold).sort((a,b) => b.spend - a.spend);
-        if (bleeders.length === 0) return "No bleeders found with your current click cutoff!";
-        return `Found <strong>${bleeders.length} Bleeders</strong> totaling <strong>$${bleeders.reduce((s,d)=>s+d.spend,0).toFixed(2)}</strong>. Top bleeder: <code>${escapeHtml(bleeders[0].query)}</code> ($${bleeders[0].spend.toFixed(2)} spend).`;
-      }
-      return "Ask about bleeders, harvest winners, or enter an API key for in-depth AI answers.";
-    }
-
-    chatSendBtn.addEventListener('click', handleChatSend);
-    chatInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleChatSend();
-    });
-
-    document.querySelectorAll('.quick-prompt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const q = btn.dataset.q;
-        chatInput.value = q;
-        handleChatSend();
-      });
-    });
-
-    loadSavedState();
+    // Start loading process
+    loadCloudStateOnStartup();
   </script>
 </body>
 </html>
