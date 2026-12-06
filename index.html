@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .active-tab { border-bottom: 3px solid #10b981; color: #10b981; font-weight: 600; }
-    .handled-row { opacity: 0.45; text-decoration: line-through; }
+    .handled-row { opacity: 0.40; text-decoration: line-through; }
   </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -43,7 +43,6 @@
 
     <!-- Upload and Target Controls Bar -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-6">
-      <!-- File Drops -->
       <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
         <label class="block text-xs font-semibold text-slate-300 mb-1">1. Search Term CSV (30-Day)</label>
         <input type="file" id="searchReportFile" accept=".csv" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-emerald-600 file:text-slate-950 file:font-semibold hover:file:bg-emerald-500 cursor-pointer">
@@ -56,7 +55,6 @@
         <p id="placementReportStatus" class="text-[11px] text-slate-500 mt-1">No file loaded</p>
       </div>
 
-      <!-- Strategy Parameters -->
       <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
         <div class="flex justify-between items-center mb-1">
           <label class="text-xs font-semibold text-slate-300">Target Max ACoS</label>
@@ -71,7 +69,7 @@
           <label class="text-xs font-semibold text-slate-300">Bleeder Click Threshold</label>
           <span id="labelBleederThreshold" class="text-xs font-bold text-rose-400">10 clicks</span>
         </div>
-        <input type="range" id="inputBleederClicks" min="5" max="25" value="10" class="w-full accent-rose-500 cursor-pointer">
+        <input type="range" id="inputBleederClicks" min="3" max="25" value="10" class="w-full accent-rose-500 cursor-pointer">
         <p class="text-[10px] text-slate-500 mt-1">Zero orders past this point flags for Negative Exact</p>
       </div>
     </div>
@@ -210,7 +208,7 @@
             </thead>
             <tbody id="placementTableBody" class="divide-y divide-slate-800 font-mono">
               <tr>
-                <td colspan="5" class="py-6 text-center text-slate-500 font-sans">No placement report loaded yet.</td>
+                <td colspan="5" class="py-6 text-center text-slate-500 font-sans">No placement data loaded.</td>
               </tr>
             </tbody>
           </table>
@@ -221,7 +219,6 @@
   </div>
 
   <script>
-    // In-Memory State
     let searchData = [];
     let placementData = [];
     let handledActions = new Set();
@@ -229,7 +226,6 @@
     let targetAcos = 30;
     let bleederClickThreshold = 10;
 
-    // DOM Elements
     const inputTargetAcos = document.getElementById('inputTargetAcos');
     const labelAcosTarget = document.getElementById('labelAcosTarget');
     const inputBleederClicks = document.getElementById('inputBleederClicks');
@@ -240,15 +236,34 @@
     function inferPortfolio(campaignName, originalPortfolio) {
       if (originalPortfolio && originalPortfolio.trim() !== '') return originalPortfolio;
       const lower = (campaignName || '').toLowerCase();
-      if (lower.includes('swim') || lower.includes('headphone') || lower.includes('audio') || lower.includes('bone')) return 'SWIM';
-      if (lower.includes('fish') || lower.includes('snare') || lower.includes('surf') || lower.includes('crab') || lower.includes('tackle')) return 'FISH';
+      if (lower.includes('swim') || lower.includes('headphone') || lower.includes('audio') || lower.includes('bone') || lower.includes('elyx')) return 'SWIM';
+      if (lower.includes('fish') || lower.includes('snare') || lower.includes('surf') || lower.includes('crab') || lower.includes('tackle') || lower.includes('tank')) return 'FISH';
       return 'OTHER';
     }
 
-    // CSV Parser with Quotes Support
+    // Flexible Header Key Resolver (solves Unified Reporting vs Legacy names)
+    function findVal(row, possibleKeys) {
+      const keys = Object.keys(row);
+      for (const target of possibleKeys) {
+        const found = keys.find(k => k.trim().toLowerCase() === target.toLowerCase());
+        if (found && row[found] !== undefined && row[found] !== '') return row[found];
+      }
+      return '';
+    }
+
+    function cleanNum(val) {
+      if (!val) return 0;
+      const str = String(val).replace(/[\$,%]/g, '').trim();
+      const n = parseFloat(str);
+      return isNaN(n) ? 0 : n;
+    }
+
+    // Robust CSV parser supporting quotes, commas, CRLF
     function parseCSV(text) {
-      const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+      const cleanText = text.replace(/^\uFEFF/, ''); // strip BOM
+      const lines = cleanText.split(/\r?\n/).filter(line => line.trim() !== '');
       if (lines.length < 2) return [];
+
       const headers = splitCSVLine(lines[0]);
       const results = [];
 
@@ -281,13 +296,6 @@
       return result;
     }
 
-    function cleanNum(val) {
-      if (!val) return 0;
-      const str = String(val).replace(/[\$,%]/g, '').trim();
-      const n = parseFloat(str);
-      return isNaN(n) ? 0 : n;
-    }
-
     // Process Search Term File
     document.getElementById('searchReportFile').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -296,19 +304,19 @@
       reader.onload = (evt) => {
         const rows = parseCSV(evt.target.result);
         searchData = rows.map(r => {
-          const campaign = r['Campaign Name'] || r['Campaign'] || 'Unknown';
-          const query = r['Customer Search Term'] || r['Search Term'] || r['Keyword'] || 'Unknown';
-          const spend = cleanNum(r['Spend'] || r['Cost'] || r['Total Cost']);
-          const orders = cleanNum(r['7 Day Total Orders (#)'] || r['Purchases'] || r['Orders']);
-          const sales = cleanNum(r['7 Day Total Sales ($)'] || r['Sales']);
-          const clicks = cleanNum(r['Clicks']);
-          const rawPortfolio = r['Portfolio name'] || r['Portfolio'];
+          const campaign = findVal(r, ['Campaign Name', 'Campaign', 'Campaigns']) || 'Unknown Campaign';
+          const query = findVal(r, ['Customer Search Term', 'Search Term', 'Customer search term', 'Search term', 'Keyword', 'Targeting']) || 'Unknown Term';
+          const spend = cleanNum(findVal(r, ['Spend', 'Cost', 'Total Cost', 'Cost ($)']));
+          const orders = cleanNum(findVal(r, ['7 Day Total Orders (#)', 'Purchases', 'Orders', 'Total Purchases', '7-Day Total Orders']));
+          const sales = cleanNum(findVal(r, ['7 Day Total Sales ($)', 'Sales', 'Total Sales', '7-Day Total Sales']));
+          const clicks = cleanNum(findVal(r, ['Clicks', 'Click']));
+          const rawPortfolio = findVal(r, ['Portfolio name', 'Portfolio', 'Portfolio Name']);
           const portfolio = inferPortfolio(campaign, rawPortfolio);
 
           return { query, campaign, clicks, spend, orders, sales, portfolio };
         });
 
-        document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
+        document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries successfully.`;
         render();
       };
       reader.readAsText(file);
@@ -322,20 +330,20 @@
       reader.onload = (evt) => {
         const rows = parseCSV(evt.target.result);
         placementData = rows.map(r => {
-          const campaign = r['Campaign Name'] || r['Campaign'] || 'Unknown';
-          const placement = r['Placement'] || r['Placement classification'] || 'Unknown';
-          const spend = cleanNum(r['Spend'] || r['Cost'] || r['Total Cost']);
-          const orders = cleanNum(r['Purchases'] || r['7 Day Total Orders (#)'] || r['Orders']);
-          const sales = cleanNum(r['Sales'] || r['7 Day Total Sales ($)']);
-          const clicks = cleanNum(r['Clicks']);
-          const impressions = cleanNum(r['Impressions']);
-          const rawPortfolio = r['Portfolio name'] || r['Portfolio'];
+          const campaign = findVal(r, ['Campaign Name', 'Campaign', 'Campaigns']) || 'Unknown Campaign';
+          const placement = findVal(r, ['Placement', 'Placement classification', 'Placement Classification']) || 'Unknown Placement';
+          const spend = cleanNum(findVal(r, ['Spend', 'Cost', 'Total Cost']));
+          const orders = cleanNum(findVal(r, ['Purchases', '7 Day Total Orders (#)', 'Orders', 'Total Purchases']));
+          const sales = cleanNum(findVal(r, ['Sales', '7 Day Total Sales ($)', 'Total Sales']));
+          const clicks = cleanNum(findVal(r, ['Clicks', 'Click']));
+          const impressions = cleanNum(findVal(r, ['Impressions']));
+          const rawPortfolio = findVal(r, ['Portfolio name', 'Portfolio', 'Portfolio Name']);
           const portfolio = inferPortfolio(campaign, rawPortfolio);
 
           return { campaign, placement, spend, orders, sales, clicks, impressions, portfolio };
         });
 
-        document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records.`;
+        document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records successfully.`;
         render();
       };
       reader.readAsText(file);
@@ -407,7 +415,7 @@
       const bleeders = filteredSearch.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
 
       if (bleeders.length === 0) {
-        bleederTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No zero-order bleeders above ${bleederClickThreshold} clicks.</td></tr>`;
+        bleederTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No zero-order bleeders with ≥${bleederClickThreshold} clicks. (Lower the click slider above to see lower volume queries).</td></tr>`;
       } else {
         bleederTbody.innerHTML = bleeders.map(b => {
           const actionKey = `NEG_${b.campaign}_${b.query}`;
@@ -438,7 +446,7 @@
       });
 
       if (winners.length === 0) {
-        harvestTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No harvested terms meeting criteria (≥2 orders, ≤${targetAcos}% ACoS).</td></tr>`;
+        harvestTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No terms found with ≥2 orders and ≤${targetAcos}% ACoS.</td></tr>`;
       } else {
         harvestTbody.innerHTML = winners.map(w => {
           const actionKey = `HARVEST_${w.campaign}_${w.query}`;
@@ -463,12 +471,11 @@
 
       // 3. Render Placements Table
       const placementTbody = document.getElementById('placementTableBody');
-      // Group placement records by Campaign
       const campaignsMap = {};
       filteredPlacement.forEach(p => {
         if (!campaignsMap[p.campaign]) campaignsMap[p.campaign] = { tos: null, pp: null, rest: null };
-        const pl = p.placement.toLowerCase();
-        if (pl.includes('top of search')) campaignsMap[p.campaign].tos = p;
+        const pl = (p.placement || '').toLowerCase();
+        if (pl.includes('top of search') || pl.includes('first page')) campaignsMap[p.campaign].tos = p;
         else if (pl.includes('detail page') || pl.includes('product page')) campaignsMap[p.campaign].pp = p;
         else campaignsMap[p.campaign].rest = p;
       });
@@ -515,7 +522,6 @@
       }
     }
 
-    // Toggle Action Done
     window.toggleAction = function(key) {
       if (handledActions.has(key)) handledActions.delete(key);
       else handledActions.add(key);
@@ -526,7 +532,6 @@
       return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
 
-    // 1-Click Sync Engine: Export
     document.getElementById('btnExportSync').addEventListener('click', () => {
       const payload = {
         exportDate: new Date().toISOString(),
@@ -545,7 +550,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // 1-Click Sync Engine: Import
     document.getElementById('importSyncInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -574,7 +578,6 @@
       reader.readAsText(file);
     });
 
-    // Copy Negatives
     document.getElementById('btnCopyNegatives').addEventListener('click', () => {
       const bleeders = searchData
         .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders === 0 && d.clicks >= bleederClickThreshold)
@@ -585,7 +588,6 @@
       navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} negative exact terms to clipboard.`));
     });
 
-    // Copy Harvest
     document.getElementById('btnCopyHarvest').addEventListener('click', () => {
       const winners = searchData
         .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders >= 2 && ((d.spend / d.sales) * 100) <= targetAcos)
@@ -596,12 +598,10 @@
       navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} harvest terms to clipboard.`));
     });
 
-    // Save 14-Day Cycle
     document.getElementById('btnSaveCycle').addEventListener('click', () => {
       alert(`14-day cycle snapshot confirmed. ${handledActions.size} actions locked into review ledger.`);
     });
 
-    // Sample Data Generator
     document.getElementById('btnLoadSample').addEventListener('click', () => {
       searchData = [
         { query: 'waterproof headphones for swimming', campaign: 'SWIM_Auto_Discovery', clicks: 24, spend: 32.50, orders: 3, sales: 149.97, portfolio: 'SWIM' },
