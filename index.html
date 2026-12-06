@@ -6,23 +6,16 @@
   <title>Amazon PPC Command & Review Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .nav-tab-active {
-      border-bottom: 2px solid #10b981;
-      color: #34d399;
-      font-weight: 600;
-    }
-    .portfolio-pill-active {
-      background-color: #047857;
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .handled-row {
-      opacity: 0.35;
-      text-decoration: line-through;
-    }
+    .nav-tab-active { border-bottom: 2px solid #10b981; color: #34d399; font-weight: 600; }
+    .portfolio-pill-active { background-color: #047857; color: #ffffff; font-weight: 600; }
+    .handled-row { opacity: 0.35; text-decoration: line-through; }
+    /* Scrollbar styling for chat */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-16">
   <div class="max-w-7xl mx-auto px-4 py-6">
 
     <!-- Header & Action Sync Bar -->
@@ -32,12 +25,18 @@
           <span class="bg-emerald-500 text-slate-950 text-xs px-2 py-0.5 rounded font-black tracking-wide">PPC</span>
           Amazon Review & Action Center
         </h1>
-        <p class="text-xs text-slate-400 mt-0.5">Bi-Weekly Sync Engine • Bleeder Pruning • Keyword Harvesting • Placements</p>
+        <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
+          <span>Bi-Weekly Sync Engine • Auto-Saved Locally</span>
+          <span id="saveStatusIndicator" class="text-emerald-400 font-semibold">• Active</span>
+        </p>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition">
           Sample Data
+        </button>
+        <button id="btnClearAll" class="bg-slate-800 hover:bg-rose-950/80 text-rose-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition">
+          Reset / Clear
         </button>
         <button id="btnExportSync" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition shadow flex items-center gap-1">
           Export Sync (.json)
@@ -81,7 +80,7 @@
           <span id="labelBleederThreshold" class="text-xs font-bold text-rose-400">10 clicks</span>
         </div>
         <input type="range" id="inputBleederClicks" min="3" max="25" value="10" class="w-full accent-rose-500 cursor-pointer mt-2">
-        <p class="text-[10px] text-slate-500 mt-1">0 sales past this threshold = Negative Exact</p>
+        <p class="text-[10px] text-slate-500 mt-1">0 sales past cutoff = Negative Exact</p>
       </div>
     </div>
 
@@ -109,7 +108,7 @@
       </div>
     </div>
 
-    <!-- Portfolio Category Selector & Handled Tracker -->
+    <!-- Portfolio Selector & Status -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-800 mb-4">
       <div class="flex items-center gap-2">
         <span class="text-xs text-slate-400 font-semibold mr-1">Catalog:</span>
@@ -122,7 +121,7 @@
       </div>
     </div>
 
-    <!-- MAIN SECTION TABS (Bleeders vs Harvest vs Placement vs History) -->
+    <!-- NAVIGATION TABS -->
     <div class="flex items-center gap-8 border-b border-slate-800 mb-6 text-sm">
       <button class="nav-tab nav-tab-active pb-3 flex items-center gap-2" data-tab="tabBleeders">
         <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -155,7 +154,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
           <div>
             <h2 class="text-sm font-bold text-white">Negative Exact Targets (Bleeders)</h2>
-            <p class="text-xs text-slate-400">Search queries with 0 orders exceeding your click threshold. Cut these inside each campaign to stop cash drain.</p>
+            <p class="text-xs text-slate-400">Search queries with 0 orders exceeding click cutoff. Cut these inside each campaign to stop cash drain.</p>
           </div>
           <button id="btnCopyNegatives" class="bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs px-3 py-1.5 rounded border border-rose-700/50 transition whitespace-nowrap">
             Copy Active Negatives List
@@ -256,7 +255,7 @@
             <h2 class="text-sm font-bold text-white">14-Day Cycle Snapshots & Progress Ledger</h2>
             <p class="text-xs text-slate-400">Locked historical reviews to measure performance changes across bi-weekly reviews.</p>
           </div>
-          <button id="btnClearCycles" class="text-xs text-slate-500 hover:text-rose-400 transition">Clear History</button>
+          <button id="btnClearCycles" class="text-xs text-slate-500 hover:text-rose-400 transition">Clear History Only</button>
         </div>
 
         <div id="cycleHistoryContainer" class="space-y-3">
@@ -267,7 +266,58 @@
 
   </div>
 
+  <!-- FLOATING PPC DATA ASSISTANT WIDGET (100% Free / Client-Side) -->
+  <div class="fixed bottom-4 right-4 z-50">
+    <!-- Chat Toggle Button -->
+    <button id="chatToggleBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs transition border border-emerald-400/50">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+      <span>PPC Assistant</span>
+    </button>
+
+    <!-- Chat Window Container -->
+    <div id="chatBox" class="hidden absolute bottom-12 right-0 w-[360px] sm:w-[420px] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden text-xs">
+      <!-- Chat Header -->
+      <div class="bg-slate-800/90 px-4 py-3 border-b border-slate-700 flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            PPC Data Assistant
+          </h3>
+          <p class="text-[10px] text-slate-400">Instant client-side query engine (0 cost)</p>
+        </div>
+        <button id="chatCloseBtn" class="text-slate-400 hover:text-white text-base font-bold leading-none">&times;</button>
+      </div>
+
+      <!-- Quick Query Buttons -->
+      <div class="p-2 bg-slate-950/60 border-b border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] whitespace-nowrap">
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2 py-1 rounded border border-slate-700" data-q="top bleeders">Top 5 Bleeders</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-sky-300 px-2 py-1 rounded border border-slate-700" data-q="portfolio summary">Portfolio Summary</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded border border-slate-700" data-q="placement audit">Placement Audit</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2 py-1 rounded border border-slate-700" data-q="draft update">Draft Update</button>
+      </div>
+
+      <!-- Chat Log Area -->
+      <div id="chatLog" class="p-3 h-72 overflow-y-auto space-y-2.5 font-sans">
+        <div class="bg-slate-800/50 p-2.5 rounded-lg border border-slate-700/60 text-slate-300">
+          👋 Hello! I analyze your loaded search term and placement files directly. Try clicking a quick prompt above or asking questions like:
+          <ul class="list-disc list-inside mt-1.5 text-slate-400 space-y-0.5 text-[11px]">
+            <li><em>"How much spend was wasted?"</em></li>
+            <li><em>"How did swimming earphones perform?"</em></li>
+            <li><em>"Show crab snare winners"</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="p-2 bg-slate-950 border-t border-slate-800 flex gap-1.5">
+        <input type="text" id="chatInput" placeholder="Ask a question about your reports..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-xs">
+        <button id="chatSendBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Send</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // State
     let searchData = [];
     let placementData = [];
     let handledActions = new Set();
@@ -281,8 +331,9 @@
     const inputBleederClicks = document.getElementById('inputBleederClicks');
     const labelBleederThreshold = document.getElementById('labelBleederThreshold');
     const handledCountLabel = document.getElementById('handledCount');
+    const saveStatusIndicator = document.getElementById('saveStatusIndicator');
 
-    // Portfolio grouping aligned with catalog
+    // Portfolio grouping aligned with Fishernomics & ELYXFUL catalog
     function inferPortfolio(campaignName, originalPortfolio) {
       const combined = ((originalPortfolio || '') + ' ' + (campaignName || '')).toLowerCase();
       if (combined.includes('earphone') || combined.includes('headphone') || combined.includes('bone') || 
@@ -350,7 +401,62 @@
       return result;
     }
 
-    // Tab Navigation
+    // PERSISTENCE ENGINE (LocalStorage)
+    const DB_KEY = 'AMAZON_PPC_STATE_V1';
+
+    function saveState() {
+      try {
+        const state = {
+          searchData,
+          placementData,
+          handledActions: Array.from(handledActions),
+          savedCycles,
+          targetAcos,
+          bleederClickThreshold,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+        saveStatusIndicator.textContent = '• Auto-Saved';
+        saveStatusIndicator.className = 'text-emerald-400 font-semibold';
+      } catch (err) {
+        console.warn('Storage quota exceeded, state not persisted', err);
+        saveStatusIndicator.textContent = '• Storage Full';
+        saveStatusIndicator.className = 'text-amber-400 font-semibold';
+      }
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return false;
+        const state = JSON.parse(raw);
+
+        searchData = state.searchData || [];
+        placementData = state.placementData || [];
+        handledActions = new Set(state.handledActions || []);
+        savedCycles = state.savedCycles || [];
+        targetAcos = state.targetAcos || 30;
+        bleederClickThreshold = state.bleederClickThreshold || 10;
+
+        inputTargetAcos.value = targetAcos;
+        labelAcosTarget.textContent = `${targetAcos}%`;
+        inputBleederClicks.value = bleederClickThreshold;
+        labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
+
+        if (searchData.length > 0) {
+          document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries (cached).`;
+        }
+        if (placementData.length > 0) {
+          document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records (cached).`;
+        }
+        render();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Navigation Tabs
     document.querySelectorAll('.nav-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.nav-tab').forEach(t => {
@@ -400,6 +506,7 @@
         });
 
         document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
+        saveState();
         render();
       };
       reader.readAsText(file);
@@ -426,6 +533,7 @@
         });
 
         document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} records.`;
+        saveState();
         render();
       };
       reader.readAsText(file);
@@ -434,32 +542,23 @@
     inputTargetAcos.addEventListener('input', (e) => {
       targetAcos = parseInt(e.target.value);
       labelAcosTarget.textContent = `${targetAcos}%`;
+      saveState();
       render();
     });
 
     inputBleederClicks.addEventListener('input', (e) => {
       bleederClickThreshold = parseInt(e.target.value);
       labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
+      saveState();
       render();
     });
 
-    // Main Render Pipeline
+    // Render Pipeline
     function render() {
-      const filteredSearch = searchData.filter(d => {
-        if (currentPortfolio === 'ALL') return true;
-        return d.portfolio === currentPortfolio;
-      });
+      const filteredSearch = searchData.filter(d => currentPortfolio === 'ALL' || d.portfolio === currentPortfolio);
+      const filteredPlacement = placementData.filter(d => currentPortfolio === 'ALL' || d.portfolio === currentPortfolio);
 
-      const filteredPlacement = placementData.filter(d => {
-        if (currentPortfolio === 'ALL') return true;
-        return d.portfolio === currentPortfolio;
-      });
-
-      // KPIs
-      let totalSpend = 0;
-      let totalSales = 0;
-      let totalOrders = 0;
-      let totalBleed = 0;
+      let totalSpend = 0, totalSales = 0, totalOrders = 0, totalBleed = 0;
 
       filteredSearch.forEach(d => {
         totalSpend += d.spend;
@@ -506,11 +605,7 @@
       }
 
       // 2. Harvest Winners Table
-      const winners = filteredSearch.filter(d => {
-        if (d.orders < 2) return false;
-        const acos = d.sales > 0 ? (d.spend / d.sales) * 100 : 999;
-        return acos <= targetAcos;
-      });
+      const winners = filteredSearch.filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos);
       document.getElementById('badgeHarvest').textContent = winners.length;
 
       const harvestTbody = document.getElementById('harvestTableBody');
@@ -592,7 +687,6 @@
         }).join('');
       }
 
-      // 4. Render Cycle Snapshots Tab
       renderCycles();
     }
 
@@ -610,7 +704,7 @@
           <div class="bg-slate-950/80 border border-slate-800 rounded p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="bg-indigo-600/30 text-indigo-300 border border-indigo-700/50 text-[11px] font-bold px-2 py-0.5 rounded">Cycle ${idx + 1}</span>
+                <span class="bg-indigo-600/30 text-indigo-300 border border-indigo-700/50 text-[11px] font-bold px-2 py-0.5 rounded">Cycle ${savedCycles.length - idx}</span>
                 <span class="text-xs font-semibold text-white">${cy.date}</span>
               </div>
               <p class="text-xs text-slate-400 mt-1">Actions Locked: <span class="text-emerald-400 font-bold">${cy.actionsCount}</span> | Bleeders Identified: <span class="text-rose-400 font-bold">${cy.bleederCount}</span> | Harvest Winners: <span class="text-emerald-400 font-bold">${cy.harvestCount}</span></p>
@@ -629,6 +723,7 @@
     window.toggleAction = function(key) {
       if (handledActions.has(key)) handledActions.delete(key);
       else handledActions.add(key);
+      saveState();
       render();
     };
 
@@ -646,7 +741,7 @@
       });
 
       const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
-      const winners = searchData.filter(d => d.orders >= 2 && ((d.spend / d.sales) * 100) <= targetAcos);
+      const winners = searchData.filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos);
 
       const cycle = {
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -660,14 +755,29 @@
       };
 
       savedCycles.unshift(cycle);
+      saveState();
       renderCycles();
-      alert(`Cycle saved! Recorded baseline: $${totalSpend.toFixed(2)} spend, $${totalSales.toFixed(2)} sales, and ${handledActions.size} handled actions.`);
+      alert(`Cycle saved! Recorded: $${totalSpend.toFixed(2)} spend, $${totalSales.toFixed(2)} sales, and ${handledActions.size} handled actions.`);
     });
 
     document.getElementById('btnClearCycles').addEventListener('click', () => {
       if (confirm('Clear cycle history?')) {
         savedCycles = [];
+        saveState();
         renderCycles();
+      }
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      if (confirm('Reset entire dashboard and clear stored data?')) {
+        localStorage.removeItem(DB_KEY);
+        searchData = [];
+        placementData = [];
+        handledActions.clear();
+        savedCycles = [];
+        document.getElementById('searchReportStatus').textContent = 'No file loaded';
+        document.getElementById('placementReportStatus').textContent = 'No file loaded';
+        render();
       }
     });
 
@@ -713,6 +823,7 @@
 
           document.getElementById('searchReportStatus').textContent = `Imported ${searchData.length} queries.`;
           document.getElementById('placementReportStatus').textContent = `Imported ${placementData.length} placement records.`;
+          saveState();
           render();
         } catch (err) {
           alert('Invalid sync file format.');
@@ -735,7 +846,7 @@
     // Copy Harvest
     document.getElementById('btnCopyHarvest').addEventListener('click', () => {
       const winners = searchData
-        .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders >= 2 && ((d.spend / d.sales) * 100) <= targetAcos)
+        .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos)
         .filter(d => !handledActions.has(`HARVEST_${d.campaign}_${d.query}`))
         .map(d => d.query);
       const unique = Array.from(new Set(winners));
@@ -763,8 +874,195 @@
 
       document.getElementById('searchReportStatus').textContent = 'Loaded 6 sample queries.';
       document.getElementById('placementReportStatus').textContent = 'Loaded 4 sample placement records.';
+      saveState();
       render();
     });
+
+    // ==========================================
+    // CLIENT-SIDE PPC DATA ASSISTANT ENGINE
+    // ==========================================
+    const chatToggleBtn = document.getElementById('chatToggleBtn');
+    const chatCloseBtn = document.getElementById('chatCloseBtn');
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    const chatLog = document.getElementById('chatLog');
+
+    chatToggleBtn.addEventListener('click', () => chatBox.classList.toggle('hidden'));
+    chatCloseBtn.addEventListener('click', () => chatBox.classList.add('hidden'));
+
+    function appendMessage(sender, text, isHtml = false) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = sender === 'user' 
+        ? 'bg-emerald-950/80 border border-emerald-800/60 p-2.5 rounded-lg text-emerald-100 ml-6 text-right' 
+        : 'bg-slate-800/80 border border-slate-700/60 p-2.5 rounded-lg text-slate-200 mr-6';
+      
+      if (isHtml) msgDiv.innerHTML = text;
+      else msgDiv.textContent = text;
+
+      chatLog.appendChild(msgDiv);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function processPpcQuery(query) {
+      const q = query.toLowerCase().trim();
+
+      if (searchData.length === 0) {
+        return "⚠️ No search term report loaded yet. Drop your CSV or click 'Sample Data' above first!";
+      }
+
+      // 1. Top Bleeders Query
+      if (q.includes('bleeder') || q.includes('waste') || q.includes('zero') || q.includes('negative')) {
+        const bleeders = searchData
+          .filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold)
+          .sort((a, b) => b.spend - a.spend);
+        
+        if (bleeders.length === 0) return `No bleeders found with ≥${bleederClickThreshold} clicks! Great efficiency.`;
+
+        const top5 = bleeders.slice(0, 5);
+        const totalBleed = bleeders.reduce((sum, d) => sum + d.spend, 0);
+
+        let res = `<strong>Found ${bleeders.length} Bleeders</strong> totaling <strong>$${totalBleed.toFixed(2)}</strong> wasted spend:<br><ul class="list-disc list-inside mt-1 space-y-1">`;
+        top5.forEach(b => {
+          res += `<li><code class="text-rose-300 font-bold">${escapeHtml(b.query)}</code> — $${b.spend.toFixed(2)} (${b.clicks} clicks, 0 orders)</li>`;
+        });
+        res += `</ul><div class="mt-1.5 text-slate-400 text-[10px]">Recommendation: Add these to Negative Exact in their respective campaigns.</div>`;
+        return res;
+      }
+
+      // 2. Portfolio Summary Query
+      if (q.includes('portfolio') || q.includes('summary') || q.includes('overview') || q.includes('swim') || q.includes('fish') || q.includes('tackle')) {
+        const swimData = searchData.filter(d => d.portfolio === 'SWIM');
+        const fishData = searchData.filter(d => d.portfolio === 'FISH');
+
+        const calc = (arr) => {
+          const spend = arr.reduce((s, x) => s + x.spend, 0);
+          const sales = arr.reduce((s, x) => s + x.sales, 0);
+          const orders = arr.reduce((s, x) => s + x.orders, 0);
+          const acos = sales > 0 ? ((spend / sales) * 100).toFixed(1) + '%' : '0.0%';
+          return { spend, sales, orders, acos };
+        };
+
+        const sStats = calc(swimData);
+        const fStats = calc(fishData);
+
+        return `
+          <strong>Catalog Performance Breakdown:</strong><br>
+          <div class="mt-1 space-y-1">
+            <p><span class="text-sky-300 font-bold">🏊 Swimming Audio:</span><br>
+               Spend: $${sStats.spend.toFixed(2)} | Sales: $${sStats.sales.toFixed(2)} | Orders: ${sStats.orders} | ACoS: <strong class="text-white">${sStats.acos}</strong></p>
+            <p><span class="text-emerald-300 font-bold">🎣 Fishing Tackle:</span><br>
+               Spend: $${fStats.spend.toFixed(2)} | Sales: $${fStats.sales.toFixed(2)} | Orders: ${fStats.orders} | ACoS: <strong class="text-white">${fStats.acos}</strong></p>
+          </div>
+        `;
+      }
+
+      // 3. Placement Audit Query
+      if (q.includes('placement') || q.includes('modifier') || q.includes('top of search')) {
+        if (placementData.length === 0) return "⚠️ No placement file loaded yet. Drop your Placement CSV to analyze modifiers.";
+
+        let tosClicks = 0, tosOrders = 0, tosSpend = 0, tosSales = 0;
+        let ppClicks = 0, ppOrders = 0, ppSpend = 0, ppSales = 0;
+
+        placementData.forEach(p => {
+          const pl = (p.placement || '').toLowerCase();
+          if (pl.includes('top of search') || pl.includes('first page')) {
+            tosClicks += p.clicks; tosOrders += p.orders; tosSpend += p.spend; tosSales += p.sales;
+          } else if (pl.includes('detail page') || pl.includes('product page')) {
+            ppClicks += p.clicks; ppOrders += p.orders; ppSpend += p.spend; ppSales += p.sales;
+          }
+        });
+
+        const tosCvr = tosClicks > 0 ? ((tosOrders / tosClicks) * 100).toFixed(1) + '%' : '0.0%';
+        const tosAcos = tosSales > 0 ? ((tosSpend / tosSales) * 100).toFixed(1) + '%' : '0.0%';
+        const ppCvr = ppClicks > 0 ? ((ppOrders / ppClicks) * 100).toFixed(1) + '%' : '0.0%';
+        const ppAcos = ppSales > 0 ? ((ppSpend / ppSales) * 100).toFixed(1) + '%' : '0.0%';
+
+        return `
+          <strong>Placement Health Check:</strong><br>
+          • <strong>Top of Search:</strong> CVR: <span class="text-emerald-400 font-bold">${tosCvr}</span> | ACoS: <span class="text-sky-300 font-bold">${tosAcos}</span> ($${tosSpend.toFixed(2)} spend)<br>
+          • <strong>Product Pages:</strong> CVR: ${ppCvr} | ACoS: ${ppAcos} ($${ppSpend.toFixed(2)} spend)<br>
+          <span class="text-slate-400 text-[10px] mt-1 block">Strategy: If Top of Search CVR is notably higher and ACoS is healthy, increase the Top of Search modifier (+25% to +50%) in campaign settings.</span>
+        `;
+      }
+
+      // 4. Draft Update for Partner
+      if (q.includes('draft') || q.includes('update') || q.includes('brother') || q.includes('text') || q.includes('message')) {
+        let totalSpend = 0, totalSales = 0, totalOrders = 0;
+        searchData.forEach(d => { totalSpend += d.spend; totalSales += d.sales; totalOrders += d.orders; });
+        const acos = totalSales > 0 ? ((totalSpend / totalSales) * 100).toFixed(1) : '0.0';
+        const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
+        const winners = searchData.filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos);
+
+        return `
+          <strong>Ready-to-Send Partner Summary:</strong><br>
+          <div class="bg-slate-950 p-2 rounded border border-slate-800 font-mono text-[11px] text-slate-300 mt-1 select-all">
+            "Hey, ran our PPC review. Account stands at $${totalSpend.toFixed(0)} spend, $${totalSales.toFixed(0)} sales (${acos}% blended ACoS). Found ${bleeders.length} zero-order bleeders to negate and ${winners.length} winner terms ready to harvest into exact match. Sync JSON snapshot exported in Drive!"
+          </div>
+        `;
+      }
+
+      // 5. Winners / Harvesting Query
+      if (q.includes('winner') || q.includes('harvest') || q.includes('exact')) {
+        const winners = searchData
+          .filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos)
+          .sort((a, b) => b.orders - a.orders);
+
+        if (winners.length === 0) return `No search terms with ≥2 orders under ${targetAcos}% ACoS.`;
+        const top5 = winners.slice(0, 5);
+
+        let res = `<strong>Top Harvest Candidates:</strong><br><ul class="list-disc list-inside mt-1 space-y-1">`;
+        top5.forEach(w => {
+          const ac = ((w.spend / w.sales) * 100).toFixed(1);
+          res += `<li><code class="text-emerald-300 font-bold">${escapeHtml(w.query)}</code>: ${w.orders} orders ($${w.sales.toFixed(2)} sales, ${ac}% ACoS)</li>`;
+        });
+        res += `</ul>`;
+        return res;
+      }
+
+      // Generic fallback search
+      const matched = searchData.filter(d => d.query.toLowerCase().includes(q) || d.campaign.toLowerCase().includes(q));
+      if (matched.length > 0) {
+        const spend = matched.reduce((s, x) => s + x.spend, 0);
+        const sales = matched.reduce((s, x) => s + x.sales, 0);
+        const orders = matched.reduce((s, x) => s + x.orders, 0);
+        const acos = sales > 0 ? ((spend / sales) * 100).toFixed(1) + '%' : '0.0%';
+        return `Found <strong>${matched.length} rows</strong> matching "${escapeHtml(query)}":<br>• Spend: $${spend.toFixed(2)}<br>• Sales: $${sales.toFixed(2)}<br>• Orders: ${orders}<br>• ACoS: ${acos}`;
+      }
+
+      return "I didn't quite catch that. Try asking about <em>bleeders</em>, <em>harvest winners</em>, <em>portfolio summary</em>, <em>placements</em>, or search for a specific keyword/campaign name.";
+    }
+
+    function handleChatSend() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendMessage('user', text);
+      chatInput.value = '';
+
+      setTimeout(() => {
+        const answer = processPpcQuery(text);
+        appendMessage('assistant', answer, true);
+      }, 100);
+    }
+
+    chatSendBtn.addEventListener('click', handleChatSend);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleChatSend();
+    });
+
+    document.querySelectorAll('.quick-prompt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.q;
+        appendMessage('user', btn.textContent);
+        setTimeout(() => {
+          const answer = processPpcQuery(q);
+          appendMessage('assistant', answer, true);
+        }, 100);
+      });
+    });
+
+    // Initialize state on page load
+    loadSavedState();
   </script>
 </body>
 </html>
