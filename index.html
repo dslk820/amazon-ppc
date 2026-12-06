@@ -232,16 +232,28 @@
     const labelBleederThreshold = document.getElementById('labelBleederThreshold');
     const handledCountLabel = document.getElementById('handledCount');
 
-    // Portfolio Tagging Heuristics
+    // Portfolio grouping aligned with Fishernomics & ELYXFUL catalog
     function inferPortfolio(campaignName, originalPortfolio) {
-      if (originalPortfolio && originalPortfolio.trim() !== '') return originalPortfolio;
-      const lower = (campaignName || '').toLowerCase();
-      if (lower.includes('swim') || lower.includes('headphone') || lower.includes('audio') || lower.includes('bone') || lower.includes('elyx')) return 'SWIM';
-      if (lower.includes('fish') || lower.includes('snare') || lower.includes('surf') || lower.includes('crab') || lower.includes('tackle') || lower.includes('tank')) return 'FISH';
+      const combined = ((originalPortfolio || '') + ' ' + (campaignName || '')).toLowerCase();
+
+      // Swimming Audio
+      if (combined.includes('earphone') || combined.includes('headphone') || combined.includes('bone') || 
+          combined.includes('bce') || combined.includes('swim') || combined.includes('elyx')) {
+        return 'SWIM';
+      }
+
+      // Fishing Tackle (Snares, Cast Cannons, Crab Gauges, Aerators, Buckets)
+      if (combined.includes('crab') || combined.includes('snare') || combined.includes('cannon') || 
+          combined.includes('cast') || combined.includes('gauge') || combined.includes('pump') || 
+          combined.includes('bucket') || combined.includes('basket') || combined.includes('fish') || 
+          combined.includes('tackle') || combined.includes('tank')) {
+        return 'FISH';
+      }
+
       return 'OTHER';
     }
 
-    // Flexible Header Key Resolver (solves Unified Reporting vs Legacy names)
+    // Flexible Header Key Resolver
     function findVal(row, possibleKeys) {
       const keys = Object.keys(row);
       for (const target of possibleKeys) {
@@ -260,7 +272,7 @@
 
     // Robust CSV parser supporting quotes, commas, CRLF
     function parseCSV(text) {
-      const cleanText = text.replace(/^\uFEFF/, ''); // strip BOM
+      const cleanText = text.replace(/^\uFEFF/, '');
       const lines = cleanText.split(/\r?\n/).filter(line => line.trim() !== '');
       if (lines.length < 2) return [];
 
@@ -305,15 +317,15 @@
         const rows = parseCSV(evt.target.result);
         searchData = rows.map(r => {
           const campaign = findVal(r, ['Campaign Name', 'Campaign', 'Campaigns']) || 'Unknown Campaign';
-          const query = findVal(r, ['Customer Search Term', 'Search Term', 'Customer search term', 'Search term', 'Keyword', 'Targeting']) || 'Unknown Term';
-          const spend = cleanNum(findVal(r, ['Spend', 'Cost', 'Total Cost', 'Cost ($)']));
-          const orders = cleanNum(findVal(r, ['7 Day Total Orders (#)', 'Purchases', 'Orders', 'Total Purchases', '7-Day Total Orders']));
-          const sales = cleanNum(findVal(r, ['7 Day Total Sales ($)', 'Sales', 'Total Sales', '7-Day Total Sales']));
+          const query = findVal(r, ['Search term', 'Customer Search Term', 'Search Term', 'Keyword', 'Targeting']) || 'Unknown Term';
+          const spend = cleanNum(findVal(r, ['Total cost', 'Spend', 'Cost', 'Cost ($)']));
+          const orders = cleanNum(findVal(r, ['Purchases', '7 Day Total Orders (#)', 'Orders', 'Total Purchases']));
+          const sales = cleanNum(findVal(r, ['Sales', '7 Day Total Sales ($)', 'Total Sales']));
           const clicks = cleanNum(findVal(r, ['Clicks', 'Click']));
           const rawPortfolio = findVal(r, ['Portfolio name', 'Portfolio', 'Portfolio Name']);
           const portfolio = inferPortfolio(campaign, rawPortfolio);
 
-          return { query, campaign, clicks, spend, orders, sales, portfolio };
+          return { query, campaign, clicks, spend, orders, sales, portfolio, rawPortfolio };
         });
 
         document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries successfully.`;
@@ -331,8 +343,8 @@
         const rows = parseCSV(evt.target.result);
         placementData = rows.map(r => {
           const campaign = findVal(r, ['Campaign Name', 'Campaign', 'Campaigns']) || 'Unknown Campaign';
-          const placement = findVal(r, ['Placement', 'Placement classification', 'Placement Classification']) || 'Unknown Placement';
-          const spend = cleanNum(findVal(r, ['Spend', 'Cost', 'Total Cost']));
+          const placement = findVal(r, ['Placement classification', 'Placement', 'Placement Classification']) || 'Unknown Placement';
+          const spend = cleanNum(findVal(r, ['Total cost', 'Spend', 'Cost']));
           const orders = cleanNum(findVal(r, ['Purchases', '7 Day Total Orders (#)', 'Orders', 'Total Purchases']));
           const sales = cleanNum(findVal(r, ['Sales', '7 Day Total Sales ($)', 'Total Sales']));
           const clicks = cleanNum(findVal(r, ['Clicks', 'Click']));
@@ -340,7 +352,7 @@
           const rawPortfolio = findVal(r, ['Portfolio name', 'Portfolio', 'Portfolio Name']);
           const portfolio = inferPortfolio(campaign, rawPortfolio);
 
-          return { campaign, placement, spend, orders, sales, clicks, impressions, portfolio };
+          return { campaign, placement, spend, orders, sales, clicks, impressions, portfolio, rawPortfolio };
         });
 
         document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records successfully.`;
@@ -415,7 +427,7 @@
       const bleeders = filteredSearch.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
 
       if (bleeders.length === 0) {
-        bleederTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No zero-order bleeders with ≥${bleederClickThreshold} clicks. (Lower the click slider above to see lower volume queries).</td></tr>`;
+        bleederTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No zero-order bleeders with ≥${bleederClickThreshold} clicks.</td></tr>`;
       } else {
         bleederTbody.innerHTML = bleeders.map(b => {
           const actionKey = `NEG_${b.campaign}_${b.query}`;
@@ -423,7 +435,7 @@
           return `
             <tr class="${isDone ? 'handled-row' : ''}">
               <td class="py-2.5 px-3 font-semibold text-rose-300">${escapeHtml(b.query)}</td>
-              <td class="py-2.5 px-3 text-slate-400">${b.portfolio}</td>
+              <td class="py-2.5 px-3 text-slate-400">${escapeHtml(b.rawPortfolio || b.portfolio)}</td>
               <td class="py-2.5 px-3 text-slate-400 text-[11px]">${escapeHtml(b.campaign)}</td>
               <td class="py-2.5 px-3 text-slate-300">${b.clicks}</td>
               <td class="py-2.5 px-3 text-rose-400 font-bold">$${b.spend.toFixed(2)}</td>
@@ -455,7 +467,7 @@
           return `
             <tr class="${isDone ? 'handled-row' : ''}">
               <td class="py-2.5 px-3 font-semibold text-emerald-300">${escapeHtml(w.query)}</td>
-              <td class="py-2.5 px-3 text-slate-400">${w.portfolio}</td>
+              <td class="py-2.5 px-3 text-slate-400">${escapeHtml(w.rawPortfolio || w.portfolio)}</td>
               <td class="py-2.5 px-3 text-slate-200">${w.orders}</td>
               <td class="py-2.5 px-3 text-emerald-400 font-bold">$${w.sales.toFixed(2)}</td>
               <td class="py-2.5 px-3 text-slate-300">${acos}%</td>
@@ -604,19 +616,19 @@
 
     document.getElementById('btnLoadSample').addEventListener('click', () => {
       searchData = [
-        { query: 'waterproof headphones for swimming', campaign: 'SWIM_Auto_Discovery', clicks: 24, spend: 32.50, orders: 3, sales: 149.97, portfolio: 'SWIM' },
-        { query: 'over ear gym bluetooth earbuds', campaign: 'SWIM_Auto_Discovery', clicks: 14, spend: 19.80, orders: 0, sales: 0, portfolio: 'SWIM' },
-        { query: 'swimming bone conduction earphones', campaign: 'SWIM_Exact_TopKeywords', clicks: 38, spend: 52.00, orders: 5, sales: 249.95, portfolio: 'SWIM' },
-        { query: 'dungeness crab snare 6 loop', campaign: 'FISH_Exact_Snares', clicks: 42, spend: 38.00, orders: 7, sales: 189.00, portfolio: 'FISH' },
-        { query: 'cheap freshwater plastic lures', campaign: 'FISH_Auto_CatchAll', clicks: 12, spend: 14.50, orders: 0, sales: 0, portfolio: 'FISH' },
-        { query: 'surf fishing crab trap weight', campaign: 'FISH_Broad_Discovery', clicks: 18, spend: 21.00, orders: 2, sales: 58.00, portfolio: 'FISH' }
+        { query: 'waterproof headphones for swimming', campaign: 'BCE-SP-Discovery', clicks: 24, spend: 32.50, orders: 3, sales: 149.97, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
+        { query: 'over ear gym bluetooth earbuds', campaign: 'BCE-SP-Discovery', clicks: 14, spend: 19.80, orders: 0, sales: 0, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
+        { query: 'swimming bone conduction earphones', campaign: 'BCE-SP-Exact-Top', clicks: 38, spend: 52.00, orders: 5, sales: 249.95, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
+        { query: 'dungeness crab snare 6 loop', campaign: 'CS-SP-Exact-Snares', clicks: 42, spend: 38.00, orders: 7, sales: 189.00, portfolio: 'FISH', rawPortfolio: 'Crab Snare' },
+        { query: 'cheap freshwater plastic lures', campaign: 'CS-SP-CatchAll', clicks: 12, spend: 14.50, orders: 0, sales: 0, portfolio: 'FISH', rawPortfolio: 'Crab Snare' },
+        { query: 'surf fishing casting cannon trigger', campaign: 'CC-SP-Manual', clicks: 18, spend: 21.00, orders: 2, sales: 58.00, portfolio: 'FISH', rawPortfolio: 'CAST CANNON' }
       ];
 
       placementData = [
-        { campaign: 'SWIM_Exact_TopKeywords', placement: 'Top of search (first page)', spend: 34.00, orders: 4, sales: 199.96, clicks: 22, impressions: 4200, portfolio: 'SWIM' },
-        { campaign: 'SWIM_Exact_TopKeywords', placement: 'Detail pages on Amazon', spend: 18.00, orders: 1, sales: 49.99, clicks: 16, impressions: 5800, portfolio: 'SWIM' },
-        { campaign: 'FISH_Exact_Snares', placement: 'Top of search (first page)', spend: 28.00, orders: 6, sales: 162.00, clicks: 30, impressions: 6100, portfolio: 'FISH' },
-        { campaign: 'FISH_Exact_Snares', placement: 'Detail pages on Amazon', spend: 10.00, orders: 1, sales: 27.00, clicks: 12, impressions: 3900, portfolio: 'FISH' }
+        { campaign: 'BCE-SP-Exact-Top', placement: 'Top of Search on-Amazon', spend: 34.00, orders: 4, sales: 199.96, clicks: 22, impressions: 4200, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
+        { campaign: 'BCE-SP-Exact-Top', placement: 'Detail Page on-Amazon', spend: 18.00, orders: 1, sales: 49.99, clicks: 16, impressions: 5800, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
+        { campaign: 'CS-SP-Exact-Snares', placement: 'Top of Search on-Amazon', spend: 28.00, orders: 6, sales: 162.00, clicks: 30, impressions: 6100, portfolio: 'FISH', rawPortfolio: 'Crab Snare' },
+        { campaign: 'CS-SP-Exact-Snares', placement: 'Detail Page on-Amazon', spend: 10.00, orders: 1, sales: 27.00, clicks: 12, impressions: 3900, portfolio: 'FISH', rawPortfolio: 'Crab Snare' }
       ];
 
       document.getElementById('searchReportStatus').textContent = 'Loaded 6 sample queries.';
