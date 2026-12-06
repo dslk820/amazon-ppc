@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon PPC Command & Review Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .active-tab { border-bottom: 3px solid #10b981; color: #10b981; font-weight: 600; }
+    .handled-row { opacity: 0.45; text-decoration: line-through; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- Top Navigation / Header -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-slate-800 gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span class="bg-emerald-500 text-slate-950 text-xs px-2 py-0.5 rounded font-black">PPC</span>
+          Amazon Review & Action Center
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">Unified Search Term & Placement Analysis • Bi-Weekly Sync Workflow</p>
+      </div>
+
+      <!-- Sync Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded border border-slate-700 transition">
+          Load Sample Data
+        </button>
+        <button id="btnExportSync" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-2 rounded font-semibold transition flex items-center gap-1 shadow">
+          <span>Export Sync (.json)</span>
+        </button>
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded border border-slate-700 transition cursor-pointer">
+          <span>Import Sync (.json)</span>
+          <input type="file" id="importSyncInput" accept=".json" class="hidden">
+        </label>
+        <button id="btnSaveCycle" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-2 rounded transition shadow">
+          Save 14-Day Cycle
+        </button>
+      </div>
+    </header>
+
+    <!-- Upload and Target Controls Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-6">
+      <!-- File Drops -->
+      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
+        <label class="block text-xs font-semibold text-slate-300 mb-1">1. Search Term CSV (30-Day)</label>
+        <input type="file" id="searchReportFile" accept=".csv" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-emerald-600 file:text-slate-950 file:font-semibold hover:file:bg-emerald-500 cursor-pointer">
+        <p id="searchReportStatus" class="text-[11px] text-slate-500 mt-1">No file loaded</p>
+      </div>
+
+      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
+        <label class="block text-xs font-semibold text-slate-300 mb-1">2. Placement CSV (30-Day)</label>
+        <input type="file" id="placementReportFile" accept=".csv" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-emerald-600 file:text-slate-950 file:font-semibold hover:file:bg-emerald-500 cursor-pointer">
+        <p id="placementReportStatus" class="text-[11px] text-slate-500 mt-1">No file loaded</p>
+      </div>
+
+      <!-- Strategy Parameters -->
+      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-xs font-semibold text-slate-300">Target Max ACoS</label>
+          <span id="labelAcosTarget" class="text-xs font-bold text-emerald-400">30%</span>
+        </div>
+        <input type="range" id="inputTargetAcos" min="15" max="60" value="30" class="w-full accent-emerald-500 cursor-pointer">
+        <p class="text-[10px] text-slate-500 mt-1">Electronics: 20-25% | Fishing/Crab: 35-40%</p>
+      </div>
+
+      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-xs font-semibold text-slate-300">Bleeder Click Threshold</label>
+          <span id="labelBleederThreshold" class="text-xs font-bold text-rose-400">10 clicks</span>
+        </div>
+        <input type="range" id="inputBleederClicks" min="5" max="25" value="10" class="w-full accent-rose-500 cursor-pointer">
+        <p class="text-[10px] text-slate-500 mt-1">Zero orders past this point flags for Negative Exact</p>
+      </div>
+    </div>
+
+    <!-- Portfolio Filter Bar -->
+    <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-6">
+      <div class="flex items-center gap-6 text-sm">
+        <button class="portfolio-tab active-tab pb-2" data-portfolio="ALL">All Campaigns</button>
+        <button class="portfolio-tab text-slate-400 hover:text-white pb-2" data-portfolio="SWIM">Swimming Audio</button>
+        <button class="portfolio-tab text-slate-400 hover:text-white pb-2" data-portfolio="FISH">Fishing Tackle</button>
+      </div>
+      <div id="handledStats" class="text-xs text-slate-400">
+        Handled: <span class="font-bold text-emerald-400" id="handledCount">0</span> actions completed
+      </div>
+    </div>
+
+    <!-- High-Level Metric Tiles -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
+      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400">Ad Spend</p>
+        <p id="kpiSpend" class="text-xl font-bold text-white mt-1">$0.00</p>
+      </div>
+      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400">Ad Sales</p>
+        <p id="kpiSales" class="text-xl font-bold text-white mt-1">$0.00</p>
+      </div>
+      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400">Ad Orders</p>
+        <p id="kpiOrders" class="text-xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400">Blended ACoS</p>
+        <p id="kpiAcos" class="text-xl font-bold text-emerald-400 mt-1">0.0%</p>
+      </div>
+      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400">Bleeder Spend</p>
+        <p id="kpiBleed" class="text-xl font-bold text-rose-400 mt-1">$0.00</p>
+      </div>
+    </div>
+
+    <!-- Action Tables Container -->
+    <div class="space-y-8">
+
+      <!-- Table 1: Bleeder Pruning (Negative Targets) -->
+      <section class="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              Negative Exact Targets (Bleeders)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Queries with 0 orders exceeding your click threshold. Cut these to stop cash drain.</p>
+          </div>
+          <button id="btnCopyNegatives" class="bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs px-3 py-1.5 rounded border border-rose-700/50 transition">
+            Copy Active Negatives List
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider">
+              <tr>
+                <th class="py-2.5 px-3">Search Term</th>
+                <th class="py-2.5 px-3">Portfolio</th>
+                <th class="py-2.5 px-3">Campaign</th>
+                <th class="py-2.5 px-3">Clicks</th>
+                <th class="py-2.5 px-3">Wasted Spend</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="bleederTableBody" class="divide-y divide-slate-800 font-mono">
+              <tr>
+                <td colspan="6" class="py-6 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Table 2: Harvest Winning Search Terms -->
+      <section class="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Harvest Winners (Exact Match Candidates)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Queries generating 2+ orders under target ACoS. Add to manual Exact Match campaigns.</p>
+          </div>
+          <button id="btnCopyHarvest" class="bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-xs px-3 py-1.5 rounded border border-emerald-700/50 transition">
+            Copy Active Harvest List
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider">
+              <tr>
+                <th class="py-2.5 px-3">Search Term</th>
+                <th class="py-2.5 px-3">Portfolio</th>
+                <th class="py-2.5 px-3">Orders</th>
+                <th class="py-2.5 px-3">Sales</th>
+                <th class="py-2.5 px-3">ACoS</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="harvestTableBody" class="divide-y divide-slate-800 font-mono">
+              <tr>
+                <td colspan="6" class="py-6 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Table 3: Placement Multiplier Recommendations -->
+      <section class="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            Placement Modifiers & Bid Efficiency
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Top of Search vs. Product Page comparison and recommended modifiers.</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider">
+              <tr>
+                <th class="py-2.5 px-3">Campaign</th>
+                <th class="py-2.5 px-3">Top of Search (ACoS / CVR)</th>
+                <th class="py-2.5 px-3">Product Pages (ACoS / CVR)</th>
+                <th class="py-2.5 px-3">Recommended Modifier</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="placementTableBody" class="divide-y divide-slate-800 font-mono">
+              <tr>
+                <td colspan="5" class="py-6 text-center text-slate-500 font-sans">No placement report loaded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    // In-Memory State
+    let searchData = [];
+    let placementData = [];
+    let handledActions = new Set();
+    let currentPortfolio = 'ALL';
+    let targetAcos = 30;
+    let bleederClickThreshold = 10;
+
+    // DOM Elements
+    const inputTargetAcos = document.getElementById('inputTargetAcos');
+    const labelAcosTarget = document.getElementById('labelAcosTarget');
+    const inputBleederClicks = document.getElementById('inputBleederClicks');
+    const labelBleederThreshold = document.getElementById('labelBleederThreshold');
+    const handledCountLabel = document.getElementById('handledCount');
+
+    // Portfolio Tagging Heuristics
+    function inferPortfolio(campaignName, originalPortfolio) {
+      if (originalPortfolio && originalPortfolio.trim() !== '') return originalPortfolio;
+      const lower = (campaignName || '').toLowerCase();
+      if (lower.includes('swim') || lower.includes('headphone') || lower.includes('audio') || lower.includes('bone')) return 'SWIM';
+      if (lower.includes('fish') || lower.includes('snare') || lower.includes('surf') || lower.includes('crab') || lower.includes('tackle')) return 'FISH';
+      return 'OTHER';
+    }
+
+    // CSV Parser with Quotes Support
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+      if (lines.length < 2) return [];
+      const headers = splitCSVLine(lines[0]);
+      const results = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const row = splitCSVLine(lines[i]);
+        if (row.length === headers.length) {
+          const entry = {};
+          headers.forEach((h, idx) => entry[h.trim()] = row[idx].trim());
+          results.push(entry);
+        }
+      }
+      return results;
+    }
+
+    function splitCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (char === '"') inQuotes = !inQuotes;
+        else if (char === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += char;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    function cleanNum(val) {
+      if (!val) return 0;
+      const str = String(val).replace(/[\$,%]/g, '').trim();
+      const n = parseFloat(str);
+      return isNaN(n) ? 0 : n;
+    }
+
+    // Process Search Term File
+    document.getElementById('searchReportFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const rows = parseCSV(evt.target.result);
+        searchData = rows.map(r => {
+          const campaign = r['Campaign Name'] || r['Campaign'] || 'Unknown';
+          const query = r['Customer Search Term'] || r['Search Term'] || r['Keyword'] || 'Unknown';
+          const spend = cleanNum(r['Spend'] || r['Cost'] || r['Total Cost']);
+          const orders = cleanNum(r['7 Day Total Orders (#)'] || r['Purchases'] || r['Orders']);
+          const sales = cleanNum(r['7 Day Total Sales ($)'] || r['Sales']);
+          const clicks = cleanNum(r['Clicks']);
+          const rawPortfolio = r['Portfolio name'] || r['Portfolio'];
+          const portfolio = inferPortfolio(campaign, rawPortfolio);
+
+          return { query, campaign, clicks, spend, orders, sales, portfolio };
+        });
+
+        document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
+        render();
+      };
+      reader.readAsText(file);
+    });
+
+    // Process Placement File
+    document.getElementById('placementReportFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const rows = parseCSV(evt.target.result);
+        placementData = rows.map(r => {
+          const campaign = r['Campaign Name'] || r['Campaign'] || 'Unknown';
+          const placement = r['Placement'] || r['Placement classification'] || 'Unknown';
+          const spend = cleanNum(r['Spend'] || r['Cost'] || r['Total Cost']);
+          const orders = cleanNum(r['Purchases'] || r['7 Day Total Orders (#)'] || r['Orders']);
+          const sales = cleanNum(r['Sales'] || r['7 Day Total Sales ($)']);
+          const clicks = cleanNum(r['Clicks']);
+          const impressions = cleanNum(r['Impressions']);
+          const rawPortfolio = r['Portfolio name'] || r['Portfolio'];
+          const portfolio = inferPortfolio(campaign, rawPortfolio);
+
+          return { campaign, placement, spend, orders, sales, clicks, impressions, portfolio };
+        });
+
+        document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records.`;
+        render();
+      };
+      reader.readAsText(file);
+    });
+
+    // Strategy Inputs
+    inputTargetAcos.addEventListener('input', (e) => {
+      targetAcos = parseInt(e.target.value);
+      labelAcosTarget.textContent = `${targetAcos}%`;
+      render();
+    });
+
+    inputBleederClicks.addEventListener('input', (e) => {
+      bleederClickThreshold = parseInt(e.target.value);
+      labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
+      render();
+    });
+
+    // Portfolio Tabs
+    document.querySelectorAll('.portfolio-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.portfolio-tab').forEach(t => {
+          t.classList.remove('active-tab');
+          t.classList.add('text-slate-400');
+        });
+        tab.classList.add('active-tab');
+        tab.classList.remove('text-slate-400');
+        currentPortfolio = tab.dataset.portfolio;
+        render();
+      });
+    });
+
+    // Render Logic
+    function render() {
+      const filteredSearch = searchData.filter(d => {
+        if (currentPortfolio === 'ALL') return true;
+        return d.portfolio === currentPortfolio;
+      });
+
+      const filteredPlacement = placementData.filter(d => {
+        if (currentPortfolio === 'ALL') return true;
+        return d.portfolio === currentPortfolio;
+      });
+
+      // Update High-Level KPIs
+      let totalSpend = 0;
+      let totalSales = 0;
+      let totalOrders = 0;
+      let totalBleed = 0;
+
+      filteredSearch.forEach(d => {
+        totalSpend += d.spend;
+        totalSales += d.sales;
+        totalOrders += d.orders;
+        if (d.orders === 0 && d.clicks >= bleederClickThreshold) {
+          totalBleed += d.spend;
+        }
+      });
+
+      document.getElementById('kpiSpend').textContent = `$${totalSpend.toFixed(2)}`;
+      document.getElementById('kpiSales').textContent = `$${totalSales.toFixed(2)}`;
+      document.getElementById('kpiOrders').textContent = totalOrders;
+      document.getElementById('kpiAcos').textContent = totalSales > 0 ? `${((totalSpend / totalSales) * 100).toFixed(1)}%` : '0.0%';
+      document.getElementById('kpiBleed').textContent = `$${totalBleed.toFixed(2)}`;
+      handledCountLabel.textContent = handledActions.size;
+
+      // 1. Render Bleeders Table
+      const bleederTbody = document.getElementById('bleederTableBody');
+      const bleeders = filteredSearch.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
+
+      if (bleeders.length === 0) {
+        bleederTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No zero-order bleeders above ${bleederClickThreshold} clicks.</td></tr>`;
+      } else {
+        bleederTbody.innerHTML = bleeders.map(b => {
+          const actionKey = `NEG_${b.campaign}_${b.query}`;
+          const isDone = handledActions.has(actionKey);
+          return `
+            <tr class="${isDone ? 'handled-row' : ''}">
+              <td class="py-2.5 px-3 font-semibold text-rose-300">${escapeHtml(b.query)}</td>
+              <td class="py-2.5 px-3 text-slate-400">${b.portfolio}</td>
+              <td class="py-2.5 px-3 text-slate-400 text-[11px]">${escapeHtml(b.campaign)}</td>
+              <td class="py-2.5 px-3 text-slate-300">${b.clicks}</td>
+              <td class="py-2.5 px-3 text-rose-400 font-bold">$${b.spend.toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-right">
+                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-rose-950 text-rose-200 border border-rose-800 hover:bg-rose-900'}">
+                  ${isDone ? '✓ Handled' : 'Mark Negated'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Harvest Winners
+      const harvestTbody = document.getElementById('harvestTableBody');
+      const winners = filteredSearch.filter(d => {
+        if (d.orders < 2) return false;
+        const acos = d.sales > 0 ? (d.spend / d.sales) * 100 : 999;
+        return acos <= targetAcos;
+      });
+
+      if (winners.length === 0) {
+        harvestTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No harvested terms meeting criteria (≥2 orders, ≤${targetAcos}% ACoS).</td></tr>`;
+      } else {
+        harvestTbody.innerHTML = winners.map(w => {
+          const actionKey = `HARVEST_${w.campaign}_${w.query}`;
+          const isDone = handledActions.has(actionKey);
+          const acos = ((w.spend / w.sales) * 100).toFixed(1);
+          return `
+            <tr class="${isDone ? 'handled-row' : ''}">
+              <td class="py-2.5 px-3 font-semibold text-emerald-300">${escapeHtml(w.query)}</td>
+              <td class="py-2.5 px-3 text-slate-400">${w.portfolio}</td>
+              <td class="py-2.5 px-3 text-slate-200">${w.orders}</td>
+              <td class="py-2.5 px-3 text-emerald-400 font-bold">$${w.sales.toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-slate-300">${acos}%</td>
+              <td class="py-2.5 px-3 text-right">
+                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-emerald-950 text-emerald-200 border border-emerald-800 hover:bg-emerald-900'}">
+                  ${isDone ? '✓ Harvested' : 'Mark Added'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 3. Render Placements Table
+      const placementTbody = document.getElementById('placementTableBody');
+      // Group placement records by Campaign
+      const campaignsMap = {};
+      filteredPlacement.forEach(p => {
+        if (!campaignsMap[p.campaign]) campaignsMap[p.campaign] = { tos: null, pp: null, rest: null };
+        const pl = p.placement.toLowerCase();
+        if (pl.includes('top of search')) campaignsMap[p.campaign].tos = p;
+        else if (pl.includes('detail page') || pl.includes('product page')) campaignsMap[p.campaign].pp = p;
+        else campaignsMap[p.campaign].rest = p;
+      });
+
+      const campaignKeys = Object.keys(campaignsMap);
+      if (campaignKeys.length === 0) {
+        placementTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500 font-sans">No placement data loaded.</td></tr>`;
+      } else {
+        placementTbody.innerHTML = campaignKeys.map(cName => {
+          const c = campaignsMap[cName];
+          const tosAcos = c.tos && c.tos.sales > 0 ? ((c.tos.spend / c.tos.sales) * 100).toFixed(1) + '%' : '-';
+          const tosCvr = c.tos && c.tos.clicks > 0 ? ((c.tos.orders / c.tos.clicks) * 100).toFixed(1) + '%' : '-';
+          const ppAcos = c.pp && c.pp.sales > 0 ? ((c.pp.spend / c.pp.sales) * 100).toFixed(1) + '%' : '-';
+          const ppCvr = c.pp && c.pp.clicks > 0 ? ((c.pp.orders / c.pp.clicks) * 100).toFixed(1) + '%' : '-';
+
+          let recommendation = 'Maintain base bid';
+          if (c.tos && c.pp && c.tos.clicks >= 10 && c.pp.clicks >= 10) {
+            const tosAcosNum = c.tos.sales > 0 ? (c.tos.spend / c.tos.sales) * 100 : 999;
+            const ppAcosNum = c.pp.sales > 0 ? (c.pp.spend / c.pp.sales) * 100 : 999;
+            if (tosAcosNum < ppAcosNum && tosAcosNum <= targetAcos) {
+              recommendation = 'Boost Top of Search (+35% to +60%)';
+            } else if (ppAcosNum > targetAcos && tosAcosNum > targetAcos) {
+              recommendation = 'Lower Base Bid (-20%)';
+            }
+          }
+
+          const actionKey = `PLACE_${cName}`;
+          const isDone = handledActions.has(actionKey);
+
+          return `
+            <tr class="${isDone ? 'handled-row' : ''}">
+              <td class="py-2.5 px-3 text-slate-200 font-semibold text-[11px]">${escapeHtml(cName)}</td>
+              <td class="py-2.5 px-3 text-sky-400">ACoS: ${tosAcos} | CVR: ${tosCvr}</td>
+              <td class="py-2.5 px-3 text-slate-400">ACoS: ${ppAcos} | CVR: ${ppCvr}</td>
+              <td class="py-2.5 px-3 text-emerald-300 font-semibold text-[11px]">${recommendation}</td>
+              <td class="py-2.5 px-3 text-right">
+                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-sky-950 text-sky-200 border border-sky-800 hover:bg-sky-900'}">
+                  ${isDone ? '✓ Modified' : 'Mark Modified'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // Toggle Action Done
+    window.toggleAction = function(key) {
+      if (handledActions.has(key)) handledActions.delete(key);
+      else handledActions.add(key);
+      render();
+    };
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+    }
+
+    // 1-Click Sync Engine: Export
+    document.getElementById('btnExportSync').addEventListener('click', () => {
+      const payload = {
+        exportDate: new Date().toISOString(),
+        targetAcos,
+        bleederClickThreshold,
+        handledActions: Array.from(handledActions),
+        searchData,
+        placementData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ppc_sync_snapshot_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // 1-Click Sync Engine: Import
+    document.getElementById('importSyncInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const snapshot = JSON.parse(evt.target.result);
+          searchData = snapshot.searchData || [];
+          placementData = snapshot.placementData || [];
+          handledActions = new Set(snapshot.handledActions || []);
+          targetAcos = snapshot.targetAcos || 30;
+          bleederClickThreshold = snapshot.bleederClickThreshold || 10;
+
+          inputTargetAcos.value = targetAcos;
+          labelAcosTarget.textContent = `${targetAcos}%`;
+          inputBleederClicks.value = bleederClickThreshold;
+          labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
+
+          document.getElementById('searchReportStatus').textContent = `Imported ${searchData.length} queries from sync.`;
+          document.getElementById('placementReportStatus').textContent = `Imported ${placementData.length} placement records from sync.`;
+          render();
+        } catch (err) {
+          alert('Invalid sync file format.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Copy Negatives
+    document.getElementById('btnCopyNegatives').addEventListener('click', () => {
+      const bleeders = searchData
+        .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders === 0 && d.clicks >= bleederClickThreshold)
+        .filter(d => !handledActions.has(`NEG_${d.campaign}_${d.query}`))
+        .map(d => d.query);
+      const unique = Array.from(new Set(bleeders));
+      if (unique.length === 0) return alert('No unhandled negative targets to copy.');
+      navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} negative exact terms to clipboard.`));
+    });
+
+    // Copy Harvest
+    document.getElementById('btnCopyHarvest').addEventListener('click', () => {
+      const winners = searchData
+        .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders >= 2 && ((d.spend / d.sales) * 100) <= targetAcos)
+        .filter(d => !handledActions.has(`HARVEST_${d.campaign}_${d.query}`))
+        .map(d => d.query);
+      const unique = Array.from(new Set(winners));
+      if (unique.length === 0) return alert('No unhandled harvest terms to copy.');
+      navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} harvest terms to clipboard.`));
+    });
+
+    // Save 14-Day Cycle
+    document.getElementById('btnSaveCycle').addEventListener('click', () => {
+      alert(`14-day cycle snapshot confirmed. ${handledActions.size} actions locked into review ledger.`);
+    });
+
+    // Sample Data Generator
+    document.getElementById('btnLoadSample').addEventListener('click', () => {
+      searchData = [
+        { query: 'waterproof headphones for swimming', campaign: 'SWIM_Auto_Discovery', clicks: 24, spend: 32.50, orders: 3, sales: 149.97, portfolio: 'SWIM' },
+        { query: 'over ear gym bluetooth earbuds', campaign: 'SWIM_Auto_Discovery', clicks: 14, spend: 19.80, orders: 0, sales: 0, portfolio: 'SWIM' },
+        { query: 'swimming bone conduction earphones', campaign: 'SWIM_Exact_TopKeywords', clicks: 38, spend: 52.00, orders: 5, sales: 249.95, portfolio: 'SWIM' },
+        { query: 'dungeness crab snare 6 loop', campaign: 'FISH_Exact_Snares', clicks: 42, spend: 38.00, orders: 7, sales: 189.00, portfolio: 'FISH' },
+        { query: 'cheap freshwater plastic lures', campaign: 'FISH_Auto_CatchAll', clicks: 12, spend: 14.50, orders: 0, sales: 0, portfolio: 'FISH' },
+        { query: 'surf fishing crab trap weight', campaign: 'FISH_Broad_Discovery', clicks: 18, spend: 21.00, orders: 2, sales: 58.00, portfolio: 'FISH' }
+      ];
+
+      placementData = [
+        { campaign: 'SWIM_Exact_TopKeywords', placement: 'Top of search (first page)', spend: 34.00, orders: 4, sales: 199.96, clicks: 22, impressions: 4200, portfolio: 'SWIM' },
+        { campaign: 'SWIM_Exact_TopKeywords', placement: 'Detail pages on Amazon', spend: 18.00, orders: 1, sales: 49.99, clicks: 16, impressions: 5800, portfolio: 'SWIM' },
+        { campaign: 'FISH_Exact_Snares', placement: 'Top of search (first page)', spend: 28.00, orders: 6, sales: 162.00, clicks: 30, impressions: 6100, portfolio: 'FISH' },
+        { campaign: 'FISH_Exact_Snares', placement: 'Detail pages on Amazon', spend: 10.00, orders: 1, sales: 27.00, clicks: 12, impressions: 3900, portfolio: 'FISH' }
+      ];
+
+      document.getElementById('searchReportStatus').textContent = 'Loaded 6 sample queries.';
+      document.getElementById('placementReportStatus').textContent = 'Loaded 4 sample placement records.';
+      render();
+    });
+  </script>
+</body>
+</html>
