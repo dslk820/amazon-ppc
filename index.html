@@ -6,131 +6,165 @@
   <title>Amazon PPC Command & Review Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .active-tab { border-bottom: 3px solid #10b981; color: #10b981; font-weight: 600; }
-    .handled-row { opacity: 0.40; text-decoration: line-through; }
+    .nav-tab-active {
+      border-bottom: 2px solid #10b981;
+      color: #34d399;
+      font-weight: 600;
+    }
+    .portfolio-pill-active {
+      background-color: #047857;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .handled-row {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
   <div class="max-w-7xl mx-auto px-4 py-6">
 
-    <!-- Top Navigation / Header -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-slate-800 gap-4">
+    <!-- Header & Action Sync Bar -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center pb-5 border-b border-slate-800 gap-4">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-          <span class="bg-emerald-500 text-slate-950 text-xs px-2 py-0.5 rounded font-black">PPC</span>
+        <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span class="bg-emerald-500 text-slate-950 text-xs px-2 py-0.5 rounded font-black tracking-wide">PPC</span>
           Amazon Review & Action Center
         </h1>
-        <p class="text-xs text-slate-400 mt-1">Unified Search Term & Placement Analysis • Bi-Weekly Sync Workflow</p>
+        <p class="text-xs text-slate-400 mt-0.5">Bi-Weekly Sync Engine • Bleeder Pruning • Keyword Harvesting • Placements</p>
       </div>
 
-      <!-- Sync Controls -->
-      <div class="flex items-center gap-2">
-        <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded border border-slate-700 transition">
-          Load Sample Data
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition">
+          Sample Data
         </button>
-        <button id="btnExportSync" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-2 rounded font-semibold transition flex items-center gap-1 shadow">
-          <span>Export Sync (.json)</span>
+        <button id="btnExportSync" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition shadow flex items-center gap-1">
+          Export Sync (.json)
         </button>
-        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded border border-slate-700 transition cursor-pointer">
-          <span>Import Sync (.json)</span>
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition cursor-pointer">
+          Import Sync (.json)
           <input type="file" id="importSyncInput" accept=".json" class="hidden">
         </label>
-        <button id="btnSaveCycle" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-2 rounded transition shadow">
+        <button id="btnSaveCycle" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded transition shadow">
           Save 14-Day Cycle
         </button>
       </div>
     </header>
 
-    <!-- Upload and Target Controls Bar -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-6">
-      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
+    <!-- Upload & Target Sliders -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 my-5">
+      <div class="bg-slate-900/80 p-3.5 rounded border border-slate-800">
         <label class="block text-xs font-semibold text-slate-300 mb-1">1. Search Term CSV (30-Day)</label>
-        <input type="file" id="searchReportFile" accept=".csv" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-emerald-600 file:text-slate-950 file:font-semibold hover:file:bg-emerald-500 cursor-pointer">
+        <input type="file" id="searchReportFile" accept=".csv" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:bg-emerald-600 file:text-slate-950 file:font-bold hover:file:bg-emerald-500 cursor-pointer">
         <p id="searchReportStatus" class="text-[11px] text-slate-500 mt-1">No file loaded</p>
       </div>
 
-      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
+      <div class="bg-slate-900/80 p-3.5 rounded border border-slate-800">
         <label class="block text-xs font-semibold text-slate-300 mb-1">2. Placement CSV (30-Day)</label>
-        <input type="file" id="placementReportFile" accept=".csv" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-emerald-600 file:text-slate-950 file:font-semibold hover:file:bg-emerald-500 cursor-pointer">
+        <input type="file" id="placementReportFile" accept=".csv" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:bg-emerald-600 file:text-slate-950 file:font-bold hover:file:bg-emerald-500 cursor-pointer">
         <p id="placementReportStatus" class="text-[11px] text-slate-500 mt-1">No file loaded</p>
       </div>
 
-      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
-        <div class="flex justify-between items-center mb-1">
+      <div class="bg-slate-900/80 p-3.5 rounded border border-slate-800 flex flex-col justify-between">
+        <div class="flex justify-between items-center">
           <label class="text-xs font-semibold text-slate-300">Target Max ACoS</label>
           <span id="labelAcosTarget" class="text-xs font-bold text-emerald-400">30%</span>
         </div>
-        <input type="range" id="inputTargetAcos" min="15" max="60" value="30" class="w-full accent-emerald-500 cursor-pointer">
-        <p class="text-[10px] text-slate-500 mt-1">Electronics: 20-25% | Fishing/Crab: 35-40%</p>
+        <input type="range" id="inputTargetAcos" min="15" max="60" value="30" class="w-full accent-emerald-500 cursor-pointer mt-2">
+        <p class="text-[10px] text-slate-500 mt-1">Swim: 20-25% | Tackle: 35-40%</p>
       </div>
 
-      <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700/60 flex flex-col justify-between">
-        <div class="flex justify-between items-center mb-1">
-          <label class="text-xs font-semibold text-slate-300">Bleeder Click Threshold</label>
+      <div class="bg-slate-900/80 p-3.5 rounded border border-slate-800 flex flex-col justify-between">
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-semibold text-slate-300">Bleeder Click Cutoff</label>
           <span id="labelBleederThreshold" class="text-xs font-bold text-rose-400">10 clicks</span>
         </div>
-        <input type="range" id="inputBleederClicks" min="3" max="25" value="10" class="w-full accent-rose-500 cursor-pointer">
-        <p class="text-[10px] text-slate-500 mt-1">Zero orders past this point flags for Negative Exact</p>
+        <input type="range" id="inputBleederClicks" min="3" max="25" value="10" class="w-full accent-rose-500 cursor-pointer mt-2">
+        <p class="text-[10px] text-slate-500 mt-1">0 sales past this threshold = Negative Exact</p>
       </div>
     </div>
 
-    <!-- Portfolio Filter Bar -->
-    <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-6">
-      <div class="flex items-center gap-6 text-sm">
-        <button class="portfolio-tab active-tab pb-2" data-portfolio="ALL">All Campaigns</button>
-        <button class="portfolio-tab text-slate-400 hover:text-white pb-2" data-portfolio="SWIM">Swimming Audio</button>
-        <button class="portfolio-tab text-slate-400 hover:text-white pb-2" data-portfolio="FISH">Fishing Tackle</button>
+    <!-- Summary KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+      <div class="bg-slate-900/60 border border-slate-800 p-3 rounded">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Ad Spend</p>
+        <p id="kpiSpend" class="text-xl font-bold text-white mt-0.5">$0.00</p>
       </div>
-      <div id="handledStats" class="text-xs text-slate-400">
-        Handled: <span class="font-bold text-emerald-400" id="handledCount">0</span> actions completed
+      <div class="bg-slate-900/60 border border-slate-800 p-3 rounded">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Ad Sales</p>
+        <p id="kpiSales" class="text-xl font-bold text-white mt-0.5">$0.00</p>
       </div>
-    </div>
-
-    <!-- High-Level Metric Tiles -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
-      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400">Ad Spend</p>
-        <p id="kpiSpend" class="text-xl font-bold text-white mt-1">$0.00</p>
+      <div class="bg-slate-900/60 border border-slate-800 p-3 rounded">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Ad Orders</p>
+        <p id="kpiOrders" class="text-xl font-bold text-white mt-0.5">0</p>
       </div>
-      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400">Ad Sales</p>
-        <p id="kpiSales" class="text-xl font-bold text-white mt-1">$0.00</p>
+      <div class="bg-slate-900/60 border border-slate-800 p-3 rounded">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Blended ACoS</p>
+        <p id="kpiAcos" class="text-xl font-bold text-emerald-400 mt-0.5">0.0%</p>
       </div>
-      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400">Ad Orders</p>
-        <p id="kpiOrders" class="text-xl font-bold text-white mt-1">0</p>
-      </div>
-      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400">Blended ACoS</p>
-        <p id="kpiAcos" class="text-xl font-bold text-emerald-400 mt-1">0.0%</p>
-      </div>
-      <div class="bg-slate-800/40 border border-slate-700/40 p-3 rounded">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400">Bleeder Spend</p>
-        <p id="kpiBleed" class="text-xl font-bold text-rose-400 mt-1">$0.00</p>
+      <div class="bg-slate-900/60 border border-slate-800 p-3 rounded">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Bleeder Spend</p>
+        <p id="kpiBleed" class="text-xl font-bold text-rose-400 mt-0.5">$0.00</p>
       </div>
     </div>
 
-    <!-- Action Tables Container -->
-    <div class="space-y-8">
+    <!-- Portfolio Category Selector & Handled Tracker -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-800 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400 font-semibold mr-1">Catalog:</span>
+        <button class="portfolio-pill portfolio-pill-active text-xs px-3 py-1 rounded-full border border-slate-700 transition" data-portfolio="ALL">All Catalogs</button>
+        <button class="portfolio-pill text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-900 text-slate-300 hover:text-white transition" data-portfolio="SWIM">Swimming Audio</button>
+        <button class="portfolio-pill text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-900 text-slate-300 hover:text-white transition" data-portfolio="FISH">Fishing Tackle</button>
+      </div>
+      <div class="text-xs text-slate-400">
+        Review Status: <span id="handledCount" class="font-bold text-emerald-400">0</span> actions completed
+      </div>
+    </div>
 
-      <!-- Table 1: Bleeder Pruning (Negative Targets) -->
-      <section class="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+    <!-- MAIN SECTION TABS (Bleeders vs Harvest vs Placement vs History) -->
+    <div class="flex items-center gap-8 border-b border-slate-800 mb-6 text-sm">
+      <button class="nav-tab nav-tab-active pb-3 flex items-center gap-2" data-tab="tabBleeders">
+        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        <span>Bleeders (Negatives)</span>
+        <span id="badgeBleeders" class="bg-rose-950/80 text-rose-300 text-[10px] px-1.5 py-0.2 rounded font-bold">0</span>
+      </button>
+
+      <button class="nav-tab text-slate-400 hover:text-white pb-3 flex items-center gap-2" data-tab="tabHarvest">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Harvest Winners</span>
+        <span id="badgeHarvest" class="bg-emerald-950/80 text-emerald-300 text-[10px] px-1.5 py-0.2 rounded font-bold">0</span>
+      </button>
+
+      <button class="nav-tab text-slate-400 hover:text-white pb-3 flex items-center gap-2" data-tab="tabPlacement">
+        <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+        <span>Placement Modifiers</span>
+        <span id="badgePlacement" class="bg-sky-950/80 text-sky-300 text-[10px] px-1.5 py-0.2 rounded font-bold">0</span>
+      </button>
+
+      <button class="nav-tab text-slate-400 hover:text-white pb-3 flex items-center gap-2" data-tab="tabCycles">
+        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+        <span>14-Day Cycle History</span>
+        <span id="badgeCycles" class="bg-indigo-950/80 text-indigo-300 text-[10px] px-1.5 py-0.2 rounded font-bold">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: BLEEDERS -->
+    <div id="tabBleeders" class="tab-content">
+      <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
           <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-              Negative Exact Targets (Bleeders)
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Queries with 0 orders exceeding your click threshold. Cut these to stop cash drain.</p>
+            <h2 class="text-sm font-bold text-white">Negative Exact Targets (Bleeders)</h2>
+            <p class="text-xs text-slate-400">Search queries with 0 orders exceeding your click threshold. Cut these inside each campaign to stop cash drain.</p>
           </div>
-          <button id="btnCopyNegatives" class="bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs px-3 py-1.5 rounded border border-rose-700/50 transition">
+          <button id="btnCopyNegatives" class="bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs px-3 py-1.5 rounded border border-rose-700/50 transition whitespace-nowrap">
             Copy Active Negatives List
           </button>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider">
+            <thead class="bg-slate-950/70 text-slate-400 border-b border-slate-800 uppercase tracking-wider font-semibold">
               <tr>
                 <th class="py-2.5 px-3">Search Term</th>
                 <th class="py-2.5 px-3">Portfolio</th>
@@ -142,31 +176,30 @@
             </thead>
             <tbody id="bleederTableBody" class="divide-y divide-slate-800 font-mono">
               <tr>
-                <td colspan="6" class="py-6 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
+                <td colspan="6" class="py-8 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </div>
 
-      <!-- Table 2: Harvest Winning Search Terms -->
-      <section class="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+    <!-- TAB 2: HARVEST -->
+    <div id="tabHarvest" class="tab-content hidden">
+      <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
           <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              Harvest Winners (Exact Match Candidates)
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Queries generating 2+ orders under target ACoS. Add to manual Exact Match campaigns.</p>
+            <h2 class="text-sm font-bold text-white">Harvest Winners (Exact Match Candidates)</h2>
+            <p class="text-xs text-slate-400">Search queries generating 2+ orders under your target ACoS. Add these to manual Exact Match campaigns.</p>
           </div>
-          <button id="btnCopyHarvest" class="bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-xs px-3 py-1.5 rounded border border-emerald-700/50 transition">
+          <button id="btnCopyHarvest" class="bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-xs px-3 py-1.5 rounded border border-emerald-700/50 transition whitespace-nowrap">
             Copy Active Harvest List
           </button>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider">
+            <thead class="bg-slate-950/70 text-slate-400 border-b border-slate-800 uppercase tracking-wider font-semibold">
               <tr>
                 <th class="py-2.5 px-3">Search Term</th>
                 <th class="py-2.5 px-3">Portfolio</th>
@@ -178,26 +211,25 @@
             </thead>
             <tbody id="harvestTableBody" class="divide-y divide-slate-800 font-mono">
               <tr>
-                <td colspan="6" class="py-6 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
+                <td colspan="6" class="py-8 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </div>
 
-      <!-- Table 3: Placement Multiplier Recommendations -->
-      <section class="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5">
-        <div class="mb-4">
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-            Placement Modifiers & Bid Efficiency
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Top of Search vs. Product Page comparison and recommended modifiers.</p>
+    <!-- TAB 3: PLACEMENT -->
+    <div id="tabPlacement" class="tab-content hidden">
+      <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+        <div class="mb-3">
+          <h2 class="text-sm font-bold text-white">Placement Modifiers & Bid Efficiency</h2>
+          <p class="text-xs text-slate-400">Top of Search vs. Product Detail Page conversion performance and modifier recommendations.</p>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider">
+            <thead class="bg-slate-950/70 text-slate-400 border-b border-slate-800 uppercase tracking-wider font-semibold">
               <tr>
                 <th class="py-2.5 px-3">Campaign</th>
                 <th class="py-2.5 px-3">Top of Search (ACoS / CVR)</th>
@@ -208,20 +240,38 @@
             </thead>
             <tbody id="placementTableBody" class="divide-y divide-slate-800 font-mono">
               <tr>
-                <td colspan="5" class="py-6 text-center text-slate-500 font-sans">No placement data loaded.</td>
+                <td colspan="5" class="py-8 text-center text-slate-500 font-sans">No placement data loaded yet.</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </section>
-
+      </div>
     </div>
+
+    <!-- TAB 4: 14-DAY CYCLE HISTORY -->
+    <div id="tabCycles" class="tab-content hidden">
+      <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-5">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">14-Day Cycle Snapshots & Progress Ledger</h2>
+            <p class="text-xs text-slate-400">Locked historical reviews to measure performance changes across bi-weekly reviews.</p>
+          </div>
+          <button id="btnClearCycles" class="text-xs text-slate-500 hover:text-rose-400 transition">Clear History</button>
+        </div>
+
+        <div id="cycleHistoryContainer" class="space-y-3">
+          <p class="text-xs text-slate-500 py-6 text-center font-sans">No saved cycles yet. Load your reports and click "Save 14-Day Cycle" to record your baseline snapshot.</p>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
     let searchData = [];
     let placementData = [];
     let handledActions = new Set();
+    let savedCycles = [];
     let currentPortfolio = 'ALL';
     let targetAcos = 30;
     let bleederClickThreshold = 10;
@@ -232,28 +282,22 @@
     const labelBleederThreshold = document.getElementById('labelBleederThreshold');
     const handledCountLabel = document.getElementById('handledCount');
 
-    // Portfolio grouping aligned with Fishernomics & ELYXFUL catalog
+    // Portfolio grouping aligned with catalog
     function inferPortfolio(campaignName, originalPortfolio) {
       const combined = ((originalPortfolio || '') + ' ' + (campaignName || '')).toLowerCase();
-
-      // Swimming Audio
       if (combined.includes('earphone') || combined.includes('headphone') || combined.includes('bone') || 
           combined.includes('bce') || combined.includes('swim') || combined.includes('elyx')) {
         return 'SWIM';
       }
-
-      // Fishing Tackle (Snares, Cast Cannons, Crab Gauges, Aerators, Buckets)
       if (combined.includes('crab') || combined.includes('snare') || combined.includes('cannon') || 
           combined.includes('cast') || combined.includes('gauge') || combined.includes('pump') || 
           combined.includes('bucket') || combined.includes('basket') || combined.includes('fish') || 
           combined.includes('tackle') || combined.includes('tank')) {
         return 'FISH';
       }
-
       return 'OTHER';
     }
 
-    // Flexible Header Key Resolver
     function findVal(row, possibleKeys) {
       const keys = Object.keys(row);
       for (const target of possibleKeys) {
@@ -270,7 +314,6 @@
       return isNaN(n) ? 0 : n;
     }
 
-    // Robust CSV parser supporting quotes, commas, CRLF
     function parseCSV(text) {
       const cleanText = text.replace(/^\uFEFF/, '');
       const lines = cleanText.split(/\r?\n/).filter(line => line.trim() !== '');
@@ -278,7 +321,6 @@
 
       const headers = splitCSVLine(lines[0]);
       const results = [];
-
       for (let i = 1; i < lines.length; i++) {
         const row = splitCSVLine(lines[i]);
         if (row.length === headers.length) {
@@ -308,7 +350,37 @@
       return result;
     }
 
-    // Process Search Term File
+    // Tab Navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(t => {
+          t.classList.remove('nav-tab-active');
+          t.classList.add('text-slate-400');
+        });
+        tab.classList.add('nav-tab-active');
+        tab.classList.remove('text-slate-400');
+
+        const targetId = tab.dataset.tab;
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        document.getElementById(targetId).classList.remove('hidden');
+      });
+    });
+
+    // Portfolio Filtering Pills
+    document.querySelectorAll('.portfolio-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.portfolio-pill').forEach(p => {
+          p.classList.remove('portfolio-pill-active');
+          p.classList.add('bg-slate-900', 'text-slate-300');
+        });
+        pill.classList.add('portfolio-pill-active');
+        pill.classList.remove('bg-slate-900', 'text-slate-300');
+        currentPortfolio = pill.dataset.portfolio;
+        render();
+      });
+    });
+
+    // Search Term File Loader
     document.getElementById('searchReportFile').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -324,17 +396,16 @@
           const clicks = cleanNum(findVal(r, ['Clicks', 'Click']));
           const rawPortfolio = findVal(r, ['Portfolio name', 'Portfolio', 'Portfolio Name']);
           const portfolio = inferPortfolio(campaign, rawPortfolio);
-
           return { query, campaign, clicks, spend, orders, sales, portfolio, rawPortfolio };
         });
 
-        document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries successfully.`;
+        document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
         render();
       };
       reader.readAsText(file);
     });
 
-    // Process Placement File
+    // Placement File Loader
     document.getElementById('placementReportFile').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -351,17 +422,15 @@
           const impressions = cleanNum(findVal(r, ['Impressions']));
           const rawPortfolio = findVal(r, ['Portfolio name', 'Portfolio', 'Portfolio Name']);
           const portfolio = inferPortfolio(campaign, rawPortfolio);
-
           return { campaign, placement, spend, orders, sales, clicks, impressions, portfolio, rawPortfolio };
         });
 
-        document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records successfully.`;
+        document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} records.`;
         render();
       };
       reader.readAsText(file);
     });
 
-    // Strategy Inputs
     inputTargetAcos.addEventListener('input', (e) => {
       targetAcos = parseInt(e.target.value);
       labelAcosTarget.textContent = `${targetAcos}%`;
@@ -374,21 +443,7 @@
       render();
     });
 
-    // Portfolio Tabs
-    document.querySelectorAll('.portfolio-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.portfolio-tab').forEach(t => {
-          t.classList.remove('active-tab');
-          t.classList.add('text-slate-400');
-        });
-        tab.classList.add('active-tab');
-        tab.classList.remove('text-slate-400');
-        currentPortfolio = tab.dataset.portfolio;
-        render();
-      });
-    });
-
-    // Render Logic
+    // Main Render Pipeline
     function render() {
       const filteredSearch = searchData.filter(d => {
         if (currentPortfolio === 'ALL') return true;
@@ -400,7 +455,7 @@
         return d.portfolio === currentPortfolio;
       });
 
-      // Update High-Level KPIs
+      // KPIs
       let totalSpend = 0;
       let totalSales = 0;
       let totalOrders = 0;
@@ -422,12 +477,13 @@
       document.getElementById('kpiBleed').textContent = `$${totalBleed.toFixed(2)}`;
       handledCountLabel.textContent = handledActions.size;
 
-      // 1. Render Bleeders Table
-      const bleederTbody = document.getElementById('bleederTableBody');
+      // 1. Bleeders Table
       const bleeders = filteredSearch.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
+      document.getElementById('badgeBleeders').textContent = bleeders.length;
 
+      const bleederTbody = document.getElementById('bleederTableBody');
       if (bleeders.length === 0) {
-        bleederTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No zero-order bleeders with ≥${bleederClickThreshold} clicks.</td></tr>`;
+        bleederTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">No zero-order bleeders with ≥${bleederClickThreshold} clicks.</td></tr>`;
       } else {
         bleederTbody.innerHTML = bleeders.map(b => {
           const actionKey = `NEG_${b.campaign}_${b.query}`;
@@ -440,7 +496,7 @@
               <td class="py-2.5 px-3 text-slate-300">${b.clicks}</td>
               <td class="py-2.5 px-3 text-rose-400 font-bold">$${b.spend.toFixed(2)}</td>
               <td class="py-2.5 px-3 text-right">
-                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-rose-950 text-rose-200 border border-rose-800 hover:bg-rose-900'}">
+                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2.5 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-rose-950 text-rose-200 border border-rose-800 hover:bg-rose-900'}">
                   ${isDone ? '✓ Handled' : 'Mark Negated'}
                 </button>
               </td>
@@ -449,16 +505,17 @@
         }).join('');
       }
 
-      // 2. Render Harvest Winners
-      const harvestTbody = document.getElementById('harvestTableBody');
+      // 2. Harvest Winners Table
       const winners = filteredSearch.filter(d => {
         if (d.orders < 2) return false;
         const acos = d.sales > 0 ? (d.spend / d.sales) * 100 : 999;
         return acos <= targetAcos;
       });
+      document.getElementById('badgeHarvest').textContent = winners.length;
 
+      const harvestTbody = document.getElementById('harvestTableBody');
       if (winners.length === 0) {
-        harvestTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 font-sans">No terms found with ≥2 orders and ≤${targetAcos}% ACoS.</td></tr>`;
+        harvestTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">No terms found with ≥2 orders and ≤${targetAcos}% ACoS.</td></tr>`;
       } else {
         harvestTbody.innerHTML = winners.map(w => {
           const actionKey = `HARVEST_${w.campaign}_${w.query}`;
@@ -472,7 +529,7 @@
               <td class="py-2.5 px-3 text-emerald-400 font-bold">$${w.sales.toFixed(2)}</td>
               <td class="py-2.5 px-3 text-slate-300">${acos}%</td>
               <td class="py-2.5 px-3 text-right">
-                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-emerald-950 text-emerald-200 border border-emerald-800 hover:bg-emerald-900'}">
+                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2.5 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-emerald-950 text-emerald-200 border border-emerald-800 hover:bg-emerald-900'}">
                   ${isDone ? '✓ Harvested' : 'Mark Added'}
                 </button>
               </td>
@@ -481,7 +538,7 @@
         }).join('');
       }
 
-      // 3. Render Placements Table
+      // 3. Placement Table
       const placementTbody = document.getElementById('placementTableBody');
       const campaignsMap = {};
       filteredPlacement.forEach(p => {
@@ -493,8 +550,10 @@
       });
 
       const campaignKeys = Object.keys(campaignsMap);
+      document.getElementById('badgePlacement').textContent = campaignKeys.length;
+
       if (campaignKeys.length === 0) {
-        placementTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500 font-sans">No placement data loaded.</td></tr>`;
+        placementTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 font-sans">No placement data loaded.</td></tr>`;
       } else {
         placementTbody.innerHTML = campaignKeys.map(cName => {
           const c = campaignsMap[cName];
@@ -524,7 +583,7 @@
               <td class="py-2.5 px-3 text-slate-400">ACoS: ${ppAcos} | CVR: ${ppCvr}</td>
               <td class="py-2.5 px-3 text-emerald-300 font-semibold text-[11px]">${recommendation}</td>
               <td class="py-2.5 px-3 text-right">
-                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-sky-950 text-sky-200 border border-sky-800 hover:bg-sky-900'}">
+                <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2.5 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-sky-950 text-sky-200 border border-sky-800 hover:bg-sky-900'}">
                   ${isDone ? '✓ Modified' : 'Mark Modified'}
                 </button>
               </td>
@@ -532,6 +591,39 @@
           `;
         }).join('');
       }
+
+      // 4. Render Cycle Snapshots Tab
+      renderCycles();
+    }
+
+    function renderCycles() {
+      const container = document.getElementById('cycleHistoryContainer');
+      document.getElementById('badgeCycles').textContent = savedCycles.length;
+
+      if (savedCycles.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center font-sans">No saved cycles yet. Load your reports and click "Save 14-Day Cycle" to record your baseline snapshot.</p>`;
+        return;
+      }
+
+      container.innerHTML = savedCycles.map((cy, idx) => {
+        return `
+          <div class="bg-slate-950/80 border border-slate-800 rounded p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-indigo-600/30 text-indigo-300 border border-indigo-700/50 text-[11px] font-bold px-2 py-0.5 rounded">Cycle ${idx + 1}</span>
+                <span class="text-xs font-semibold text-white">${cy.date}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Actions Locked: <span class="text-emerald-400 font-bold">${cy.actionsCount}</span> | Bleeders Identified: <span class="text-rose-400 font-bold">${cy.bleederCount}</span> | Harvest Winners: <span class="text-emerald-400 font-bold">${cy.harvestCount}</span></p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-mono">
+              <div><span class="text-slate-500 block text-[10px]">SPEND</span><span class="text-white font-bold">$${cy.spend.toFixed(2)}</span></div>
+              <div><span class="text-slate-500 block text-[10px]">SALES</span><span class="text-white font-bold">$${cy.sales.toFixed(2)}</span></div>
+              <div><span class="text-slate-500 block text-[10px]">ORDERS</span><span class="text-white font-bold">${cy.orders}</span></div>
+              <div><span class="text-slate-500 block text-[10px]">ACOS</span><span class="text-emerald-400 font-bold">${cy.acos}%</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     window.toggleAction = function(key) {
@@ -544,12 +636,49 @@
       return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
 
+    // Save Cycle Snapshot
+    document.getElementById('btnSaveCycle').addEventListener('click', () => {
+      let totalSpend = 0, totalSales = 0, totalOrders = 0;
+      searchData.forEach(d => {
+        totalSpend += d.spend;
+        totalSales += d.sales;
+        totalOrders += d.orders;
+      });
+
+      const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
+      const winners = searchData.filter(d => d.orders >= 2 && ((d.spend / d.sales) * 100) <= targetAcos);
+
+      const cycle = {
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        spend: totalSpend,
+        sales: totalSales,
+        orders: totalOrders,
+        acos: totalSales > 0 ? ((totalSpend / totalSales) * 100).toFixed(1) : '0.0',
+        bleederCount: bleeders.length,
+        harvestCount: winners.length,
+        actionsCount: handledActions.size
+      };
+
+      savedCycles.unshift(cycle);
+      renderCycles();
+      alert(`Cycle saved! Recorded baseline: $${totalSpend.toFixed(2)} spend, $${totalSales.toFixed(2)} sales, and ${handledActions.size} handled actions.`);
+    });
+
+    document.getElementById('btnClearCycles').addEventListener('click', () => {
+      if (confirm('Clear cycle history?')) {
+        savedCycles = [];
+        renderCycles();
+      }
+    });
+
+    // 1-Click Sync Engine: Export
     document.getElementById('btnExportSync').addEventListener('click', () => {
       const payload = {
         exportDate: new Date().toISOString(),
         targetAcos,
         bleederClickThreshold,
         handledActions: Array.from(handledActions),
+        savedCycles,
         searchData,
         placementData
       };
@@ -562,6 +691,7 @@
       URL.revokeObjectURL(url);
     });
 
+    // 1-Click Sync Engine: Import
     document.getElementById('importSyncInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -572,6 +702,7 @@
           searchData = snapshot.searchData || [];
           placementData = snapshot.placementData || [];
           handledActions = new Set(snapshot.handledActions || []);
+          savedCycles = snapshot.savedCycles || [];
           targetAcos = snapshot.targetAcos || 30;
           bleederClickThreshold = snapshot.bleederClickThreshold || 10;
 
@@ -580,8 +711,8 @@
           inputBleederClicks.value = bleederClickThreshold;
           labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
 
-          document.getElementById('searchReportStatus').textContent = `Imported ${searchData.length} queries from sync.`;
-          document.getElementById('placementReportStatus').textContent = `Imported ${placementData.length} placement records from sync.`;
+          document.getElementById('searchReportStatus').textContent = `Imported ${searchData.length} queries.`;
+          document.getElementById('placementReportStatus').textContent = `Imported ${placementData.length} placement records.`;
           render();
         } catch (err) {
           alert('Invalid sync file format.');
@@ -590,6 +721,7 @@
       reader.readAsText(file);
     });
 
+    // Copy Negatives
     document.getElementById('btnCopyNegatives').addEventListener('click', () => {
       const bleeders = searchData
         .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders === 0 && d.clicks >= bleederClickThreshold)
@@ -600,6 +732,7 @@
       navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} negative exact terms to clipboard.`));
     });
 
+    // Copy Harvest
     document.getElementById('btnCopyHarvest').addEventListener('click', () => {
       const winners = searchData
         .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders >= 2 && ((d.spend / d.sales) * 100) <= targetAcos)
@@ -610,10 +743,7 @@
       navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} harvest terms to clipboard.`));
     });
 
-    document.getElementById('btnSaveCycle').addEventListener('click', () => {
-      alert(`14-day cycle snapshot confirmed. ${handledActions.size} actions locked into review ledger.`);
-    });
-
+    // Sample Data Loader
     document.getElementById('btnLoadSample').addEventListener('click', () => {
       searchData = [
         { query: 'waterproof headphones for swimming', campaign: 'BCE-SP-Discovery', clicks: 24, spend: 32.50, orders: 3, sales: 149.97, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
