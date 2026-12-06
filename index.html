@@ -9,7 +9,6 @@
     .nav-tab-active { border-bottom: 2px solid #10b981; color: #34d399; font-weight: 600; }
     .portfolio-pill-active { background-color: #047857; color: #ffffff; font-weight: 600; }
     .handled-row { opacity: 0.35; text-decoration: line-through; }
-    /* Scrollbar styling for chat */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
@@ -266,52 +265,74 @@
 
   </div>
 
-  <!-- FLOATING PPC DATA ASSISTANT WIDGET (100% Free / Client-Side) -->
+  <!-- FLOATING AI ASSISTANT WIDGET (Gemini LLM Connected) -->
   <div class="fixed bottom-4 right-4 z-50">
-    <!-- Chat Toggle Button -->
     <button id="chatToggleBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs transition border border-emerald-400/50">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-      <span>PPC Assistant</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+      <span id="chatButtonLabel">Smart PPC AI</span>
     </button>
 
-    <!-- Chat Window Container -->
-    <div id="chatBox" class="hidden absolute bottom-12 right-0 w-[360px] sm:w-[420px] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden text-xs">
+    <!-- Chat Box -->
+    <div id="chatBox" class="hidden absolute bottom-12 right-0 w-[380px] sm:w-[460px] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden text-xs">
+      
       <!-- Chat Header -->
-      <div class="bg-slate-800/90 px-4 py-3 border-b border-slate-700 flex justify-between items-center">
+      <div class="bg-slate-800/95 px-4 py-3 border-b border-slate-700 flex justify-between items-center">
         <div>
           <h3 class="font-bold text-white flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            PPC Data Assistant
+            Smart PPC AI Strategist
           </h3>
-          <p class="text-[10px] text-slate-400">Instant client-side query engine (0 cost)</p>
+          <p class="text-[10px] text-slate-400" id="aiModeStatus">Gemini AI • Context Grounded</p>
         </div>
-        <button id="chatCloseBtn" class="text-slate-400 hover:text-white text-base font-bold leading-none">&times;</button>
+        <div class="flex items-center gap-2">
+          <button id="btnOpenApiKeyModal" class="text-[11px] text-slate-400 hover:text-emerald-400 font-semibold underline">API Key</button>
+          <button id="chatCloseBtn" class="text-slate-400 hover:text-white text-base font-bold leading-none ml-2">&times;</button>
+        </div>
       </div>
 
       <!-- Quick Query Buttons -->
       <div class="p-2 bg-slate-950/60 border-b border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] whitespace-nowrap">
-        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2 py-1 rounded border border-slate-700" data-q="top bleeders">Top 5 Bleeders</button>
-        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-sky-300 px-2 py-1 rounded border border-slate-700" data-q="portfolio summary">Portfolio Summary</button>
-        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded border border-slate-700" data-q="placement audit">Placement Audit</button>
-        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2 py-1 rounded border border-slate-700" data-q="draft update">Draft Update</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2 py-1 rounded border border-slate-700" data-q="Audit my top 5 bleeders and explain why they might be failing.">Audit Bleeders</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-sky-300 px-2 py-1 rounded border border-slate-700" data-q="Compare Swimming Audio vs Fishing Tackle performance and recommend strategy.">Compare Portfolios</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded border border-slate-700" data-q="Recommend 3 specific placement modifier adjustments based on our data.">Placement Advice</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2 py-1 rounded border border-slate-700" data-q="Draft a concise, bullet-pointed review text I can send to my brother.">Draft Update</button>
       </div>
 
       <!-- Chat Log Area -->
-      <div id="chatLog" class="p-3 h-72 overflow-y-auto space-y-2.5 font-sans">
+      <div id="chatLog" class="p-3 h-80 overflow-y-auto space-y-2.5 font-sans">
         <div class="bg-slate-800/50 p-2.5 rounded-lg border border-slate-700/60 text-slate-300">
-          👋 Hello! I analyze your loaded search term and placement files directly. Try clicking a quick prompt above or asking questions like:
-          <ul class="list-disc list-inside mt-1.5 text-slate-400 space-y-0.5 text-[11px]">
-            <li><em>"How much spend was wasted?"</em></li>
-            <li><em>"How did swimming earphones perform?"</em></li>
-            <li><em>"Show crab snare winners"</em></li>
-          </ul>
+          👋 I'm your PPC AI Strategist. I have live access to your loaded report data. 
+          <p class="mt-1 text-slate-400">Click <strong>API Key</strong> in the header to enter your free Google AI Studio key, or use the quick buttons above to get started!</p>
         </div>
       </div>
 
-      <!-- Chat Input Area -->
+      <!-- Input Area -->
       <div class="p-2 bg-slate-950 border-t border-slate-800 flex gap-1.5">
-        <input type="text" id="chatInput" placeholder="Ask a question about your reports..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-xs">
-        <button id="chatSendBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Send</button>
+        <input type="text" id="chatInput" placeholder="Ask anything about strategy, bids, or data..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-xs">
+        <button id="chatSendBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-md w-full shadow-2xl text-xs space-y-3">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        Connect Google Gemini API (Free)
+      </h3>
+      <p class="text-slate-400 leading-relaxed">
+        To enable natural language reasoning and strategic answers, grab a free API key from 
+        <a href="https://aistudio.google.com/" target="_blank" class="text-emerald-400 underline font-semibold">Google AI Studio</a>.
+      </p>
+      <div>
+        <label class="block text-slate-300 font-semibold mb-1">Your Gemini API Key</label>
+        <input type="password" id="inputApiKey" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+      </div>
+      <p class="text-[11px] text-slate-500">Your key is saved <em>only</em> inside your local browser's storage. It is never uploaded to GitHub or sent anywhere except directly to Google's API.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelApiKey" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-semibold transition">Cancel</button>
+        <button id="btnSaveApiKey" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Save Key</button>
       </div>
     </div>
   </div>
@@ -325,6 +346,7 @@
     let currentPortfolio = 'ALL';
     let targetAcos = 30;
     let bleederClickThreshold = 10;
+    let userApiKey = localStorage.getItem('GEMINI_API_KEY') || '';
 
     const inputTargetAcos = document.getElementById('inputTargetAcos');
     const labelAcosTarget = document.getElementById('labelAcosTarget');
@@ -333,7 +355,6 @@
     const handledCountLabel = document.getElementById('handledCount');
     const saveStatusIndicator = document.getElementById('saveStatusIndicator');
 
-    // Portfolio grouping aligned with Fishernomics & ELYXFUL catalog
     function inferPortfolio(campaignName, originalPortfolio) {
       const combined = ((originalPortfolio || '') + ' ' + (campaignName || '')).toLowerCase();
       if (combined.includes('earphone') || combined.includes('headphone') || combined.includes('bone') || 
@@ -401,7 +422,7 @@
       return result;
     }
 
-    // PERSISTENCE ENGINE (LocalStorage)
+    // PERSISTENCE ENGINE
     const DB_KEY = 'AMAZON_PPC_STATE_V1';
 
     function saveState() {
@@ -419,7 +440,6 @@
         saveStatusIndicator.textContent = '• Auto-Saved';
         saveStatusIndicator.className = 'text-emerald-400 font-semibold';
       } catch (err) {
-        console.warn('Storage quota exceeded, state not persisted', err);
         saveStatusIndicator.textContent = '• Storage Full';
         saveStatusIndicator.className = 'text-amber-400 font-semibold';
       }
@@ -781,7 +801,7 @@
       }
     });
 
-    // 1-Click Sync Engine: Export
+    // Sync Export
     document.getElementById('btnExportSync').addEventListener('click', () => {
       const payload = {
         exportDate: new Date().toISOString(),
@@ -801,7 +821,7 @@
       URL.revokeObjectURL(url);
     });
 
-    // 1-Click Sync Engine: Import
+    // Sync Import
     document.getElementById('importSyncInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -879,7 +899,7 @@
     });
 
     // ==========================================
-    // CLIENT-SIDE PPC DATA ASSISTANT ENGINE
+    // GEMINI AI INTEGRATION ENGINE
     // ==========================================
     const chatToggleBtn = document.getElementById('chatToggleBtn');
     const chatCloseBtn = document.getElementById('chatCloseBtn');
@@ -887,162 +907,168 @@
     const chatInput = document.getElementById('chatInput');
     const chatSendBtn = document.getElementById('chatSendBtn');
     const chatLog = document.getElementById('chatLog');
+    const apiKeyModal = document.getElementById('apiKeyModal');
+    const btnOpenApiKeyModal = document.getElementById('btnOpenApiKeyModal');
+    const btnCancelApiKey = document.getElementById('btnCancelApiKey');
+    const btnSaveApiKey = document.getElementById('btnSaveApiKey');
+    const inputApiKey = document.getElementById('inputApiKey');
+    const aiModeStatus = document.getElementById('aiModeStatus');
+
+    if (userApiKey) {
+      inputApiKey.value = userApiKey;
+      aiModeStatus.textContent = 'Gemini 2.5 Flash • Connected';
+      aiModeStatus.className = 'text-[10px] text-emerald-400 font-semibold';
+    }
 
     chatToggleBtn.addEventListener('click', () => chatBox.classList.toggle('hidden'));
     chatCloseBtn.addEventListener('click', () => chatBox.classList.add('hidden'));
+
+    btnOpenApiKeyModal.addEventListener('click', () => {
+      inputApiKey.value = userApiKey;
+      apiKeyModal.classList.remove('hidden');
+    });
+
+    btnCancelApiKey.addEventListener('click', () => apiKeyModal.classList.add('hidden'));
+
+    btnSaveApiKey.addEventListener('click', () => {
+      userApiKey = inputApiKey.value.trim();
+      localStorage.setItem('GEMINI_API_KEY', userApiKey);
+      apiKeyModal.classList.add('hidden');
+      if (userApiKey) {
+        aiModeStatus.textContent = 'Gemini 2.5 Flash • Connected';
+        aiModeStatus.className = 'text-[10px] text-emerald-400 font-semibold';
+        appendMessage('assistant', '🔑 Gemini API key connected successfully! Ask me anything about your campaigns.');
+      } else {
+        aiModeStatus.textContent = 'Local Query Mode • (No API Key)';
+        aiModeStatus.className = 'text-[10px] text-slate-400';
+      }
+    });
 
     function appendMessage(sender, text, isHtml = false) {
       const msgDiv = document.createElement('div');
       msgDiv.className = sender === 'user' 
         ? 'bg-emerald-950/80 border border-emerald-800/60 p-2.5 rounded-lg text-emerald-100 ml-6 text-right' 
-        : 'bg-slate-800/80 border border-slate-700/60 p-2.5 rounded-lg text-slate-200 mr-6';
+        : 'bg-slate-800/80 border border-slate-700/60 p-2.5 rounded-lg text-slate-200 mr-6 leading-relaxed';
       
       if (isHtml) msgDiv.innerHTML = text;
       else msgDiv.textContent = text;
 
       chatLog.appendChild(msgDiv);
       chatLog.scrollTop = chatLog.scrollHeight;
+      return msgDiv;
     }
 
-    function processPpcQuery(query) {
-      const q = query.toLowerCase().trim();
+    // Build concise, rich context payload to feed to Gemini
+    function buildContextSummary() {
+      let totalSpend = 0, totalSales = 0, totalOrders = 0;
+      let swimSpend = 0, swimSales = 0, swimOrders = 0;
+      let fishSpend = 0, fishSales = 0, fishOrders = 0;
 
-      if (searchData.length === 0) {
-        return "⚠️ No search term report loaded yet. Drop your CSV or click 'Sample Data' above first!";
-      }
+      searchData.forEach(d => {
+        totalSpend += d.spend; totalSales += d.sales; totalOrders += d.orders;
+        if (d.portfolio === 'SWIM') { swimSpend += d.spend; swimSales += d.sales; swimOrders += d.orders; }
+        if (d.portfolio === 'FISH') { fishSpend += d.spend; fishSales += d.sales; fishOrders += d.orders; }
+      });
 
-      // 1. Top Bleeders Query
-      if (q.includes('bleeder') || q.includes('waste') || q.includes('zero') || q.includes('negative')) {
-        const bleeders = searchData
-          .filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold)
-          .sort((a, b) => b.spend - a.spend);
-        
-        if (bleeders.length === 0) return `No bleeders found with ≥${bleederClickThreshold} clicks! Great efficiency.`;
+      const bleeders = searchData
+        .filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold)
+        .sort((a, b) => b.spend - a.spend)
+        .slice(0, 8)
+        .map(b => `${b.query} (Spend: $${b.spend.toFixed(2)}, Clicks: ${b.clicks}, Campaign: ${b.campaign})`);
 
-        const top5 = bleeders.slice(0, 5);
-        const totalBleed = bleeders.reduce((sum, d) => sum + d.spend, 0);
+      const winners = searchData
+        .filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos)
+        .sort((a, b) => b.orders - a.orders)
+        .slice(0, 8)
+        .map(w => `${w.query} (Orders: ${w.orders}, Sales: $${w.sales.toFixed(2)}, ACoS: ${((w.spend/w.sales)*100).toFixed(1)}%, Campaign: ${w.campaign})`);
 
-        let res = `<strong>Found ${bleeders.length} Bleeders</strong> totaling <strong>$${totalBleed.toFixed(2)}</strong> wasted spend:<br><ul class="list-disc list-inside mt-1 space-y-1">`;
-        top5.forEach(b => {
-          res += `<li><code class="text-rose-300 font-bold">${escapeHtml(b.query)}</code> — $${b.spend.toFixed(2)} (${b.clicks} clicks, 0 orders)</li>`;
-        });
-        res += `</ul><div class="mt-1.5 text-slate-400 text-[10px]">Recommendation: Add these to Negative Exact in their respective campaigns.</div>`;
-        return res;
-      }
+      return `
+[ACCOUNT DATA SUMMARY]
+- Overall: Spend: $${totalSpend.toFixed(2)}, Sales: $${totalSales.toFixed(2)}, Orders: ${totalOrders}, Blended ACoS: ${totalSales > 0 ? ((totalSpend/totalSales)*100).toFixed(1) : 0}%
+- Swimming Audio Portfolio: Spend: $${swimSpend.toFixed(2)}, Sales: $${swimSales.toFixed(2)}, Orders: ${swimOrders}, ACoS: ${swimSales > 0 ? ((swimSpend/swimSales)*100).toFixed(1) : 0}%
+- Fishing Tackle Portfolio: Spend: $${fishSpend.toFixed(2)}, Sales: $${fishSales.toFixed(2)}, Orders: ${fishOrders}, ACoS: ${fishSales > 0 ? ((fishSpend/fishSales)*100).toFixed(1) : 0}%
+- Target Max ACoS: ${targetAcos}%, Bleeder Cutoff: ${bleederClickThreshold} clicks
+- Top Bleeders (Zero Orders): ${bleeders.join('; ')}
+- Top Harvest Winners: ${winners.join('; ')}
+- Historical Cycles Saved: ${savedCycles.length}
+`;
+    }
 
-      // 2. Portfolio Summary Query
-      if (q.includes('portfolio') || q.includes('summary') || q.includes('overview') || q.includes('swim') || q.includes('fish') || q.includes('tackle')) {
-        const swimData = searchData.filter(d => d.portfolio === 'SWIM');
-        const fishData = searchData.filter(d => d.portfolio === 'FISH');
+    // Call Gemini API directly from browser
+    async function callGemini(userPrompt) {
+      const context = buildContextSummary();
+      const systemInstruction = `You are an expert Amazon PPC Strategic Consultant embedded inside a custom bi-weekly review dashboard for two e-commerce brands: Fishernomics (surf fishing/crabbing gear) and ELYXFUL (bone-conduction swimming earphones).
+Your task is to analyze user questions using the provided [ACCOUNT DATA SUMMARY] and general Amazon advertising principles.
+Keep answers concise, direct, tactical, and immediately actionable for the brand owner and their partner. Use markdown bullet points and bolding where appropriate.`;
 
-        const calc = (arr) => {
-          const spend = arr.reduce((s, x) => s + x.spend, 0);
-          const sales = arr.reduce((s, x) => s + x.sales, 0);
-          const orders = arr.reduce((s, x) => s + x.orders, 0);
-          const acos = sales > 0 ? ((spend / sales) * 100).toFixed(1) + '%' : '0.0%';
-          return { spend, sales, orders, acos };
-        };
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userApiKey}`;
 
-        const sStats = calc(swimData);
-        const fStats = calc(fishData);
-
-        return `
-          <strong>Catalog Performance Breakdown:</strong><br>
-          <div class="mt-1 space-y-1">
-            <p><span class="text-sky-300 font-bold">🏊 Swimming Audio:</span><br>
-               Spend: $${sStats.spend.toFixed(2)} | Sales: $${sStats.sales.toFixed(2)} | Orders: ${sStats.orders} | ACoS: <strong class="text-white">${sStats.acos}</strong></p>
-            <p><span class="text-emerald-300 font-bold">🎣 Fishing Tackle:</span><br>
-               Spend: $${fStats.spend.toFixed(2)} | Sales: $${fStats.sales.toFixed(2)} | Orders: ${fStats.orders} | ACoS: <strong class="text-white">${fStats.acos}</strong></p>
-          </div>
-        `;
-      }
-
-      // 3. Placement Audit Query
-      if (q.includes('placement') || q.includes('modifier') || q.includes('top of search')) {
-        if (placementData.length === 0) return "⚠️ No placement file loaded yet. Drop your Placement CSV to analyze modifiers.";
-
-        let tosClicks = 0, tosOrders = 0, tosSpend = 0, tosSales = 0;
-        let ppClicks = 0, ppOrders = 0, ppSpend = 0, ppSales = 0;
-
-        placementData.forEach(p => {
-          const pl = (p.placement || '').toLowerCase();
-          if (pl.includes('top of search') || pl.includes('first page')) {
-            tosClicks += p.clicks; tosOrders += p.orders; tosSpend += p.spend; tosSales += p.sales;
-          } else if (pl.includes('detail page') || pl.includes('product page')) {
-            ppClicks += p.clicks; ppOrders += p.orders; ppSpend += p.spend; ppSales += p.sales;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: `${systemInstruction}\n\n${context}\n\nUser Question: ${userPrompt}` }]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 600
           }
-        });
+        })
+      });
 
-        const tosCvr = tosClicks > 0 ? ((tosOrders / tosClicks) * 100).toFixed(1) + '%' : '0.0%';
-        const tosAcos = tosSales > 0 ? ((tosSpend / tosSales) * 100).toFixed(1) + '%' : '0.0%';
-        const ppCvr = ppClicks > 0 ? ((ppOrders / ppClicks) * 100).toFixed(1) + '%' : '0.0%';
-        const ppAcos = ppSales > 0 ? ((ppSpend / ppSales) * 100).toFixed(1) + '%' : '0.0%';
-
-        return `
-          <strong>Placement Health Check:</strong><br>
-          • <strong>Top of Search:</strong> CVR: <span class="text-emerald-400 font-bold">${tosCvr}</span> | ACoS: <span class="text-sky-300 font-bold">${tosAcos}</span> ($${tosSpend.toFixed(2)} spend)<br>
-          • <strong>Product Pages:</strong> CVR: ${ppCvr} | ACoS: ${ppAcos} ($${ppSpend.toFixed(2)} spend)<br>
-          <span class="text-slate-400 text-[10px] mt-1 block">Strategy: If Top of Search CVR is notably higher and ACoS is healthy, increase the Top of Search modifier (+25% to +50%) in campaign settings.</span>
-        `;
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error?.message || `HTTP error ${response.status}`);
       }
 
-      // 4. Draft Update for Partner
-      if (q.includes('draft') || q.includes('update') || q.includes('brother') || q.includes('text') || q.includes('message')) {
-        let totalSpend = 0, totalSales = 0, totalOrders = 0;
-        searchData.forEach(d => { totalSpend += d.spend; totalSales += d.sales; totalOrders += d.orders; });
-        const acos = totalSales > 0 ? ((totalSpend / totalSales) * 100).toFixed(1) : '0.0';
-        const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
-        const winners = searchData.filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos);
-
-        return `
-          <strong>Ready-to-Send Partner Summary:</strong><br>
-          <div class="bg-slate-950 p-2 rounded border border-slate-800 font-mono text-[11px] text-slate-300 mt-1 select-all">
-            "Hey, ran our PPC review. Account stands at $${totalSpend.toFixed(0)} spend, $${totalSales.toFixed(0)} sales (${acos}% blended ACoS). Found ${bleeders.length} zero-order bleeders to negate and ${winners.length} winner terms ready to harvest into exact match. Sync JSON snapshot exported in Drive!"
-          </div>
-        `;
-      }
-
-      // 5. Winners / Harvesting Query
-      if (q.includes('winner') || q.includes('harvest') || q.includes('exact')) {
-        const winners = searchData
-          .filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos)
-          .sort((a, b) => b.orders - a.orders);
-
-        if (winners.length === 0) return `No search terms with ≥2 orders under ${targetAcos}% ACoS.`;
-        const top5 = winners.slice(0, 5);
-
-        let res = `<strong>Top Harvest Candidates:</strong><br><ul class="list-disc list-inside mt-1 space-y-1">`;
-        top5.forEach(w => {
-          const ac = ((w.spend / w.sales) * 100).toFixed(1);
-          res += `<li><code class="text-emerald-300 font-bold">${escapeHtml(w.query)}</code>: ${w.orders} orders ($${w.sales.toFixed(2)} sales, ${ac}% ACoS)</li>`;
-        });
-        res += `</ul>`;
-        return res;
-      }
-
-      // Generic fallback search
-      const matched = searchData.filter(d => d.query.toLowerCase().includes(q) || d.campaign.toLowerCase().includes(q));
-      if (matched.length > 0) {
-        const spend = matched.reduce((s, x) => s + x.spend, 0);
-        const sales = matched.reduce((s, x) => s + x.sales, 0);
-        const orders = matched.reduce((s, x) => s + x.orders, 0);
-        const acos = sales > 0 ? ((spend / sales) * 100).toFixed(1) + '%' : '0.0%';
-        return `Found <strong>${matched.length} rows</strong> matching "${escapeHtml(query)}":<br>• Spend: $${spend.toFixed(2)}<br>• Sales: $${sales.toFixed(2)}<br>• Orders: ${orders}<br>• ACoS: ${acos}`;
-      }
-
-      return "I didn't quite catch that. Try asking about <em>bleeders</em>, <em>harvest winners</em>, <em>portfolio summary</em>, <em>placements</em>, or search for a specific keyword/campaign name.";
+      const data = await response.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
     }
 
-    function handleChatSend() {
+    async function handleChatSend() {
       const text = chatInput.value.trim();
       if (!text) return;
       appendMessage('user', text);
       chatInput.value = '';
 
-      setTimeout(() => {
-        const answer = processPpcQuery(text);
-        appendMessage('assistant', answer, true);
-      }, 100);
+      if (searchData.length === 0) {
+        appendMessage('assistant', "⚠️ Please load your Search Term CSV first so I have data to analyze.");
+        return;
+      }
+
+      if (userApiKey) {
+        const loadingDiv = appendMessage('assistant', 'Thinking...');
+        try {
+          const reply = await callGemini(text);
+          // Simple markdown bold/bullet replacement
+          const formatted = reply
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n\*/g, '<br>•')
+            .replace(/\n-/g, '<br>•')
+            .replace(/\n/g, '<br>');
+          loadingDiv.innerHTML = formatted;
+        } catch (err) {
+          loadingDiv.innerHTML = `<span class="text-rose-400">Error connecting to Gemini API: ${escapeHtml(err.message)}</span><br><span class="text-[10px] text-slate-400">Check your API key in the top right.</span>`;
+        }
+      } else {
+        // Fallback local query engine if no API key is provided
+        appendMessage('assistant', `<em>(No API Key set — using instant local search. Click "API Key" above to enable full Gemini reasoning)</em><br><br>` + processLocalPpcQuery(text), true);
+      }
+    }
+
+    // Local Query Parser (Fallback)
+    function processLocalPpcQuery(query) {
+      const q = query.toLowerCase().trim();
+      if (q.includes('bleeder') || q.includes('waste') || q.includes('zero') || q.includes('negative')) {
+        const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold).sort((a,b) => b.spend - a.spend);
+        if (bleeders.length === 0) return "No bleeders found with your current click cutoff!";
+        return `Found <strong>${bleeders.length} Bleeders</strong> totaling <strong>$${bleeders.reduce((s,d)=>s+d.spend,0).toFixed(2)}</strong>. Top bleeder: <code>${escapeHtml(bleeders[0].query)}</code> ($${bleeders[0].spend.toFixed(2)} spend).`;
+      }
+      return "Ask about bleeders, harvest winners, or enter an API key for in-depth AI answers.";
     }
 
     chatSendBtn.addEventListener('click', handleChatSend);
@@ -1053,15 +1079,11 @@
     document.querySelectorAll('.quick-prompt').forEach(btn => {
       btn.addEventListener('click', () => {
         const q = btn.dataset.q;
-        appendMessage('user', btn.textContent);
-        setTimeout(() => {
-          const answer = processPpcQuery(q);
-          appendMessage('assistant', answer, true);
-        }, 100);
+        chatInput.value = q;
+        handleChatSend();
       });
     });
 
-    // Initialize state on page load
     loadSavedState();
   </script>
 </body>
