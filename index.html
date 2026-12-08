@@ -348,7 +348,7 @@
 
       <div id="chatLog" class="p-3 h-80 overflow-y-auto space-y-2.5 font-sans">
         <div class="bg-slate-800/50 p-2.5 rounded-lg border border-slate-700/60 text-slate-300">
-          👋 I'm your PPC AI Strategist. Ask questions about your loaded campaigns, click a quick prompt above, or configure your Gemini API Key in the top right.
+          👋 I'm your PPC AI Strategist. Ask questions about your campaigns, click a quick prompt above, or configure your Gemini API Key in the top right.
         </div>
       </div>
 
@@ -843,37 +843,31 @@
 
       container.innerHTML = savedCycles.map((cy, idx) => {
         const cycleNum = savedCycles.length - idx;
-        const prevCycle = savedCycles[idx + 1]; // chronologically preceding cycle
+        const prevCycle = savedCycles[idx + 1];
         
-        // Compute Deltas
         let deltaSpendBadge = '', deltaSalesBadge = '', deltaAcosBadge = '', deltaCpaBadge = '';
         const currentCpa = cy.orders > 0 ? (cy.spend / cy.orders) : 0;
         const bleederWastePct = cy.spend > 0 ? ((cy.bleederSpend || 0) / cy.spend * 100).toFixed(1) : 0;
 
         if (prevCycle) {
           const prevCpa = prevCycle.orders > 0 ? (prevCycle.spend / prevCycle.orders) : 0;
-          
           const spendDiff = cy.spend - prevCycle.spend;
           const salesDiff = cy.sales - prevCycle.sales;
           const acosDiff = parseFloat(cy.acos) - parseFloat(prevCycle.acos);
           const cpaDiff = currentCpa - prevCpa;
 
-          // Spend Delta Badge
           deltaSpendBadge = spendDiff <= 0 
             ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↓ $${Math.abs(spendDiff).toFixed(0)}</span>` 
             : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↑ $${spendDiff.toFixed(0)}</span>`;
 
-          // Sales Delta Badge
           deltaSalesBadge = salesDiff >= 0 
             ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↑ $${salesDiff.toFixed(0)}</span>` 
             : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↓ $${Math.abs(salesDiff).toFixed(0)}</span>`;
 
-          // ACoS Delta Badge
           deltaAcosBadge = acosDiff <= 0 
             ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↓ ${Math.abs(acosDiff).toFixed(1)}%</span>` 
             : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↑ ${acosDiff.toFixed(1)}%</span>`;
 
-          // CPA Delta Badge
           deltaCpaBadge = cpaDiff <= 0
             ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↓ $${Math.abs(cpaDiff).toFixed(2)}</span>`
             : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↑ $${cpaDiff.toFixed(2)}</span>`;
@@ -894,7 +888,6 @@
               </div>
             </div>
 
-            <!-- Quantitative Comparison Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono bg-slate-900/60 p-2.5 rounded border border-slate-800/80 w-full lg:w-auto">
               <div>
                 <span class="text-slate-500 block text-[10px] font-sans">SPEND</span>
@@ -937,7 +930,6 @@
       return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
 
-    // Save Cycle Snapshot with Bleeder Spend Breakdown
     document.getElementById('btnSaveCycle').addEventListener('click', () => {
       let totalSpend = 0, totalSales = 0, totalOrders = 0, totalBleederSpend = 0;
       searchData.forEach(d => { 
@@ -1065,7 +1057,6 @@
         { campaign: 'CS-SP-Exact-Snares', placement: 'Top of Search on-Amazon', spend: 28.00, orders: 6, sales: 162.00, clicks: 30, impressions: 6100, portfolio: 'FISH', rawPortfolio: 'Crab Snare' }
       ];
 
-      // Load two sample cycles so user can see comparative deltas immediately
       savedCycles = [
         {
           date: 'Nov 23, 2026',
@@ -1098,7 +1089,7 @@
     });
 
     // ==========================================
-    // AI CHAT WIDGET & CYCLE AUDITOR
+    // AI CHAT WIDGET & COLLABORATIVE STRATEGIST
     // ==========================================
     const chatToggleBtn = document.getElementById('chatToggleBtn');
     const chatCloseBtn = document.getElementById('chatCloseBtn');
@@ -1113,7 +1104,6 @@
     });
     chatCloseBtn.addEventListener('click', () => chatBox.classList.add('hidden'));
 
-    // Trigger AI analysis directly from Cycle History tab
     document.getElementById('btnAiAnalyzeCycles').addEventListener('click', () => {
       chatBox.classList.remove('hidden');
       chatInput.value = "Analyze our 14-day cycle history. Compare recent cycles, evaluate CPA and ACoS trends, and give 3 strategic next steps.";
@@ -1142,20 +1132,50 @@
         const loadingDiv = appendMessage('assistant', 'Thinking...');
         try {
           let totalSpend = 0, totalSales = 0, totalOrders = 0;
-          searchData.forEach(d => { totalSpend += d.spend; totalSales += d.sales; totalOrders += d.orders; });
-          const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold).slice(0, 5).map(b => b.query).join(', ');
+          let swimSpend = 0, swimSales = 0, swimOrders = 0;
+          let fishSpend = 0, fishSales = 0, fishOrders = 0;
 
-          // Pass structured cycle history to Gemini
+          searchData.forEach(d => { 
+            totalSpend += d.spend; 
+            totalSales += d.sales; 
+            totalOrders += d.orders;
+            if (d.portfolio === 'SWIM') { swimSpend += d.spend; swimSales += d.sales; swimOrders += d.orders; }
+            if (d.portfolio === 'FISH') { fishSpend += d.spend; fishSales += d.sales; fishOrders += d.orders; }
+          });
+
+          const bleeders = searchData
+            .filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold)
+            .slice(0, 6)
+            .map(b => `${b.query} ($${b.spend.toFixed(2)} spend, ${b.clicks} clicks, ${b.campaign})`)
+            .join('; ');
+
+          const winners = searchData
+            .filter(d => d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos)
+            .slice(0, 6)
+            .map(w => `${w.query} (${w.orders} orders, $${w.sales.toFixed(2)} sales, ${((w.spend/w.sales)*100).toFixed(1)}% ACoS)`)
+            .join('; ');
+
           const cyclesSummary = savedCycles.map((c, i) => 
             `Cycle ${savedCycles.length - i} (${c.date}): Spend: $${c.spend.toFixed(2)}, Sales: $${c.sales.toFixed(2)}, Orders: ${c.orders}, ACoS: ${c.acos}%, Bleeders: ${c.bleederCount}, Bleeder Spend: $${(c.bleederSpend||0).toFixed(2)}, Actions: ${c.actionsCount}`
           ).join('\n');
 
-          const systemPrompt = `You are an expert Amazon PPC Strategic Consultant for Fishernomics (crabbing/surf fishing gear) and ELYXFUL (swimming bone-conduction earphones).
-Current Active Cycle Data: Total Spend: $${totalSpend.toFixed(2)}, Sales: $${totalSales.toFixed(2)}, Orders: ${totalOrders}, Top bleeders: ${bleeders || 'None'}.
-Recorded 14-Day Cycle Snapshots:
-${cyclesSummary || 'No past cycle snapshots saved yet.'}
+          const systemPrompt = `You are an authentic, sharp, and supportive e-commerce growth partner collaborating directly with the store owner on Amazon PPC for Fishernomics (surf fishing / Dungeness crabbing gear) and ELYXFUL (bone-conduction swimming earphones).
 
-Provide concise, analytical, bullet-pointed evaluations. When auditing cycles, highlight CPA improvements, bleeder reduction velocity, and specific bid/budget adjustments.`;
+CURRENT ACCOUNT METRICS:
+- Overall: Spend: $${totalSpend.toFixed(2)} | Sales: $${totalSales.toFixed(2)} | Orders: ${totalOrders} | Blended ACoS: ${totalSales > 0 ? ((totalSpend/totalSales)*100).toFixed(1) : 0}%
+- Swimming Audio (ELYXFUL): Spend: $${swimSpend.toFixed(2)} | Sales: $${swimSales.toFixed(2)} | Orders: ${swimOrders} | ACoS: ${swimSales > 0 ? ((swimSpend/swimSales)*100).toFixed(1) : 0}%
+- Fishing Tackle (Fishernomics): Spend: $${fishSpend.toFixed(2)} | Sales: $${fishSales.toFixed(2)} | Orders: ${fishOrders} | ACoS: ${fishSales > 0 ? ((fishSpend/fishSales)*100).toFixed(1) : 0}%
+- Top Bleeders (Zero Orders): ${bleeders || 'None detected'}
+- Top Harvest Winners: ${winners || 'None detected'}
+
+RECORDED 14-DAY CYCLES:
+${cyclesSummary || 'Baseline cycle'}
+
+VOICE & TONE GUIDELINES:
+- Talk like a sharp, grounded business partner—authentic, direct, collaborative, with a touch of wit and realistic optimism.
+- Speak in plain, natural sentences instead of sounding like a robotic textbook or generic corporate memo. Never pad answers.
+- Balance empathy with candor: validate what's going well, but call out wasted spend, high ACoS, or risky bids directly.
+- Use bolding for key figures and actions. Keep paragraphs concise, punchy, and conversational.`;
           
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userApiKey}`;
           const res = await fetch(endpoint, {
@@ -1175,7 +1195,6 @@ Provide concise, analytical, bullet-pointed evaluations. When auditing cycles, h
           loadingDiv.innerHTML = `<span class="text-rose-400">Error connecting to Gemini API. Check your key.</span>`;
         }
       } else {
-        // Fallback local query parser
         const q = text.toLowerCase();
         if (q.includes('cycle') || q.includes('history') || q.includes('trend')) {
           if (savedCycles.length < 2) {
