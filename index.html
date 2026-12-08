@@ -1174,7 +1174,7 @@ ${cyclesSummary || 'Baseline cycle'}
 VOICE & TONE GUIDELINES:
 - Talk like a sharp, grounded business partner—authentic, direct, collaborative, with a touch of wit and realistic optimism.
 - Speak in plain, natural sentences instead of sounding like a robotic textbook or generic corporate memo.
-- If asked casual greetings like "what's up", summarize the active status in 3 quick bullet highlights (The Good, The Leak, The Play).
+- If asked casual greetings like "what's up", summarize active performance in 3 concise highlights (The Good, The Leak, The Play).
 - Balance empathy with candor: validate what's working, but call out wasted spend, high ACoS, or risky bids directly.
 - Use bolding for key figures and actions.`;
 
@@ -1210,7 +1210,7 @@ VOICE & TONE GUIDELINES:
 
           if (!reply) {
             const reason = candidate?.finishReason || 'Unknown';
-            loadingDiv.innerHTML = `<span class="text-rose-400">Empty response from model (Reason: ${reason}). Try asking a specific question like "Audit my bleeders".</span>`;
+            loadingDiv.innerHTML = `<span class="text-rose-400">Model returned no text (Reason: ${reason}).</span>`;
             return;
           }
 
@@ -1228,7 +1228,7 @@ VOICE & TONE GUIDELINES:
             const cPrev = savedCycles[1];
             const spendDelta = cLatest.spend - cPrev.spend;
             const acosDelta = (parseFloat(cLatest.acos) - parseFloat(cPrev.acos)).toFixed(1);
-            appendMessage('assistant', `<strong>Cycle Comparative Summary:</strong><br>• Spend shifted by <strong>${spendDelta >= 0 ? '+$' : '-$'}${Math.abs(spendDelta).toFixed(2)}</strong>.<br>• ACoS shifted by <strong>${acosDelta}%</strong> (from ${cPrev.acos}% to ${cLatest.acos}%).<br>• Connect your Gemini API Key in the top right to generate a full diagnostic report.`);
+            appendMessage('assistant', `<strong>Cycle Comparative Summary:</strong><br>• Spend shifted by <strong>${spendDelta >= 0 ? '+$' : '-$'}${Math.abs(spendDelta).toFixed(2)}</strong>.<br>• ACoS shifted by <strong>${acosDelta}%</strong> (from ${cPrev.acos}% to ${cLatest.acos}%).`);
           }
         } else if (q.includes('bleeder') || q.includes('waste')) {
           const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
