@@ -14,7 +14,7 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-16">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-24">
   <div class="max-w-7xl mx-auto px-4 py-6">
 
     <!-- Header & Action Sync Bar -->
@@ -25,21 +25,28 @@
           Amazon Review & Action Center
         </h1>
         <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
-          <span>Bi-Weekly Sync Engine • Multi-Device Cloud Sync</span>
-          <span id="cloudStatusIndicator" class="text-amber-400 font-semibold">• Setting up cloud...</span>
+          <span>Bi-Weekly Review Dashboard</span>
+          <span id="cloudStatusIndicator" class="text-emerald-400 font-semibold">• Local Ready</span>
         </p>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <button id="btnOpenCloudModal" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
-          <span>Cloud Sync Settings</span>
+          <span>Cloud Sync</span>
         </button>
         <button id="btnLoadSample" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition">
           Sample Data
         </button>
+        <button id="btnExportSync" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded font-semibold transition shadow">
+          Export (.json)
+        </button>
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition cursor-pointer">
+          Import (.json)
+          <input type="file" id="importSyncInput" accept=".json" class="hidden">
+        </label>
         <button id="btnClearAll" class="bg-slate-800 hover:bg-rose-950/80 text-rose-300 text-xs px-3 py-1.5 rounded border border-slate-700 transition">
-          Reset / Clear
+          Reset
         </button>
         <button id="btnSaveCycle" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded transition shadow">
           Save 14-Day Cycle
@@ -139,7 +146,7 @@
 
       <button class="nav-tab text-slate-400 hover:text-white pb-3 flex items-center gap-2" data-tab="tabCycles">
         <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-        <span>14-Day Cycle History</span>
+        <span>14-Day Cycle History & Audit</span>
         <span id="badgeCycles" class="bg-indigo-950/80 text-indigo-300 text-[10px] px-1.5 py-0.2 rounded font-bold">0</span>
       </button>
     </div>
@@ -150,7 +157,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
           <div>
             <h2 class="text-sm font-bold text-white">Negative Exact Targets (Bleeders)</h2>
-            <p class="text-xs text-slate-400">Search queries with 0 orders exceeding click cutoff. Cut these inside each campaign to stop cash drain.</p>
+            <p class="text-xs text-slate-400">Search queries with 0 orders exceeding click cutoff. Cut these to stop cash drain.</p>
           </div>
           <button id="btnCopyNegatives" class="bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs px-3 py-1.5 rounded border border-rose-700/50 transition whitespace-nowrap">
             Copy Active Negatives List
@@ -170,9 +177,7 @@
               </tr>
             </thead>
             <tbody id="bleederTableBody" class="divide-y divide-slate-800 font-mono">
-              <tr>
-                <td colspan="6" class="py-8 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
-              </tr>
+              <tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">No search term report loaded yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -185,7 +190,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
           <div>
             <h2 class="text-sm font-bold text-white">Harvest Winners (Exact Match Candidates)</h2>
-            <p class="text-xs text-slate-400">Search queries generating 2+ orders under your target ACoS. Add these to manual Exact Match campaigns.</p>
+            <p class="text-xs text-slate-400">Search queries generating 2+ orders under target ACoS. Add to manual Exact Match campaigns.</p>
           </div>
           <button id="btnCopyHarvest" class="bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-xs px-3 py-1.5 rounded border border-emerald-700/50 transition whitespace-nowrap">
             Copy Active Harvest List
@@ -205,9 +210,7 @@
               </tr>
             </thead>
             <tbody id="harvestTableBody" class="divide-y divide-slate-800 font-mono">
-              <tr>
-                <td colspan="6" class="py-8 text-center text-slate-500 font-sans">No search term report loaded yet.</td>
-              </tr>
+              <tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">No search term report loaded yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -219,7 +222,7 @@
       <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
         <div class="mb-3">
           <h2 class="text-sm font-bold text-white">Placement Modifiers & Bid Efficiency</h2>
-          <p class="text-xs text-slate-400">Top of Search vs. Product Detail Page conversion performance and modifier recommendations.</p>
+          <p class="text-xs text-slate-400">Top of Search vs. Product Detail Page conversion performance.</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -227,34 +230,41 @@
             <thead class="bg-slate-950/70 text-slate-400 border-b border-slate-800 uppercase tracking-wider font-semibold">
               <tr>
                 <th class="py-2.5 px-3">Campaign</th>
-                <th class="py-2.5 px-3">Top of Search (ACoS / CVR)</th>
-                <th class="py-2.5 px-3">Product Pages (ACoS / CVR)</th>
-                <th class="py-2.5 px-3">Recommended Modifier</th>
+                <th class="py-2.5 px-3">Top of Search</th>
+                <th class="py-2.5 px-3">Product Pages</th>
+                <th class="py-2.5 px-3">Recommendation</th>
                 <th class="py-2.5 px-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody id="placementTableBody" class="divide-y divide-slate-800 font-mono">
-              <tr>
-                <td colspan="5" class="py-8 text-center text-slate-500 font-sans">No placement data loaded yet.</td>
-              </tr>
+              <tr><td colspan="5" class="py-8 text-center text-slate-500 font-sans">No placement data loaded yet.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TAB 4: 14-DAY CYCLE HISTORY -->
+    <!-- TAB 4: 14-DAY CYCLE HISTORY & AUDIT -->
     <div id="tabCycles" class="tab-content hidden">
       <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-5">
-        <div class="flex justify-between items-center mb-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 pb-4 border-b border-slate-800">
           <div>
-            <h2 class="text-sm font-bold text-white">14-Day Cycle Snapshots & Progress Ledger</h2>
-            <p class="text-xs text-slate-400">Locked historical reviews to measure performance changes across bi-weekly reviews.</p>
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>14-Day Cycle Snapshots & Progress Ledger</span>
+              <span class="text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-800/80 px-2 py-0.5 rounded font-mono font-semibold">Auto-Comparative</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Measures cycle-over-cycle velocity, Cost Per Acquisition (CPA), and Bleeder waste percentage.</p>
           </div>
-          <button id="btnClearCycles" class="text-xs text-slate-500 hover:text-rose-400 transition">Clear History Only</button>
+          <div class="flex items-center gap-2">
+            <button id="btnAiAnalyzeCycles" class="bg-indigo-600/90 hover:bg-indigo-500 text-white font-semibold text-xs px-3 py-1.5 rounded transition shadow flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              <span>Analyze Trends with AI</span>
+            </button>
+            <button id="btnClearCycles" class="text-xs text-slate-500 hover:text-rose-400 transition ml-2">Clear History</button>
+          </div>
         </div>
 
-        <div id="cycleHistoryContainer" class="space-y-3">
+        <div id="cycleHistoryContainer" class="space-y-4">
           <p class="text-xs text-slate-500 py-6 text-center font-sans">No saved cycles yet. Load your reports and click "Save 14-Day Cycle" to record your baseline snapshot.</p>
         </div>
       </div>
@@ -267,10 +277,10 @@
     <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-md w-full shadow-2xl text-xs space-y-3">
       <h3 class="text-sm font-bold text-white flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        Connect Cloud Storage (Zero-Manual Saving)
+        Connect JSONBin Sync (Decisions & Cycles)
       </h3>
       <p class="text-slate-400 leading-relaxed">
-        Connect to a free <strong>JSONBin.io</strong> bucket. Once set up, neither you nor your brother will ever need to import or export files again.
+        Syncs your settings, handled actions, and cycle history between devices without file limits.
       </p>
       <div class="space-y-2">
         <div>
@@ -282,7 +292,6 @@
           <input type="text" id="inputCloudBinId" placeholder="6752..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
         </div>
       </div>
-      <p class="text-[11px] text-slate-500">Both credentials stay stored in your browser and automatically sync every time you make a change.</p>
       <div class="flex justify-end gap-2 pt-2">
         <button id="btnCancelCloud" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-semibold transition">Cancel</button>
         <button id="btnSaveCloud" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Connect & Sync</button>
@@ -290,11 +299,29 @@
     </div>
   </div>
 
+  <!-- API KEY MODAL -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-md w-full shadow-2xl text-xs space-y-3">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        Gemini AI API Key
+      </h3>
+      <p class="text-slate-400">Paste your free Gemini API key from Google AI Studio:</p>
+      <div>
+        <input type="password" id="inputApiKey" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelApiKey" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-semibold transition">Cancel</button>
+        <button id="btnSaveApiKey" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Save Key</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING AI ASSISTANT WIDGET -->
   <div class="fixed bottom-4 right-4 z-50">
-    <button id="chatToggleBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs transition border border-emerald-400/50">
+    <button id="chatToggleBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs transition border border-emerald-400/50 cursor-pointer">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-      <span id="chatButtonLabel">Smart PPC AI</span>
+      <span>Smart PPC AI</span>
     </button>
 
     <div id="chatBox" class="hidden absolute bottom-12 right-0 w-[380px] sm:w-[460px] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden text-xs">
@@ -304,7 +331,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             Smart PPC AI Strategist
           </h3>
-          <p class="text-[10px] text-slate-400" id="aiModeStatus">Gemini AI Connected</p>
+          <p class="text-[10px] text-slate-400" id="aiModeStatus">Gemini AI • Ready</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btnOpenApiKeyModal" class="text-[11px] text-slate-400 hover:text-emerald-400 font-semibold underline">API Key</button>
@@ -313,20 +340,20 @@
       </div>
 
       <div class="p-2 bg-slate-950/60 border-b border-slate-800 flex gap-1.5 overflow-x-auto text-[10px] whitespace-nowrap">
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2 py-1 rounded border border-slate-700" data-q="Analyze our 14-day cycle history. Compare recent cycles, evaluate CPA and ACoS trends, and give 3 strategic next steps.">Audit Cycles</button>
         <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2 py-1 rounded border border-slate-700" data-q="Audit my top 5 bleeders and explain why they might be failing.">Audit Bleeders</button>
         <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-sky-300 px-2 py-1 rounded border border-slate-700" data-q="Compare Swimming Audio vs Fishing Tackle performance and recommend strategy.">Compare Portfolios</button>
-        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded border border-slate-700" data-q="Recommend 3 specific placement modifier adjustments based on our data.">Placement Advice</button>
-        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2 py-1 rounded border border-slate-700" data-q="Draft a concise, bullet-pointed review text I can send to my brother.">Draft Update</button>
+        <button class="quick-prompt bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded border border-slate-700" data-q="Draft a concise review text I can send to my brother.">Draft Update</button>
       </div>
 
       <div id="chatLog" class="p-3 h-80 overflow-y-auto space-y-2.5 font-sans">
         <div class="bg-slate-800/50 p-2.5 rounded-lg border border-slate-700/60 text-slate-300">
-          👋 I'm your PPC AI Strategist. I have live access to your loaded report data.
+          👋 I'm your PPC AI Strategist. Ask questions about your loaded campaigns, click a quick prompt above, or configure your Gemini API Key in the top right.
         </div>
       </div>
 
       <div class="p-2 bg-slate-950 border-t border-slate-800 flex gap-1.5">
-        <input type="text" id="chatInput" placeholder="Ask anything about strategy, bids, or data..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-xs">
+        <input type="text" id="chatInput" placeholder="Ask anything about strategy, bids, or cycles..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-xs">
         <button id="chatSendBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded transition">Ask</button>
       </div>
     </div>
@@ -419,12 +446,11 @@
       return result;
     }
 
-    // CLOUD SYNC & LOCAL PERSISTENCE
+    // PERSISTENCE ENGINE (LocalStorage & Lean Cloud Sync)
     const DB_KEY = 'AMAZON_PPC_STATE_V1';
 
     let syncDebounceTimer = null;
     function triggerAutoSync() {
-      // 1. Save locally immediately
       const state = {
         searchData,
         placementData,
@@ -434,23 +460,34 @@
         bleederClickThreshold,
         updatedAt: new Date().toISOString()
       };
-      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+      } catch(e) {
+        console.warn('LocalStorage limit reached');
+      }
 
-      // 2. If Cloud connected, push silently with debounce
+      // Lean Cloud Sync (< 10 KB payload)
       if (cloudKey && cloudBinId) {
-        cloudStatusIndicator.textContent = '• Syncing to cloud...';
+        cloudStatusIndicator.textContent = '• Syncing cloud...';
         cloudStatusIndicator.className = 'text-amber-400 font-semibold';
 
         clearTimeout(syncDebounceTimer);
         syncDebounceTimer = setTimeout(async () => {
           try {
+            const leanState = {
+              handledActions: Array.from(handledActions),
+              savedCycles,
+              targetAcos,
+              bleederClickThreshold,
+              updatedAt: new Date().toISOString()
+            };
             const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudBinId}`, {
               method: 'PUT',
               headers: {
                 'Content-Type': 'application/json',
                 'X-Master-Key': cloudKey
               },
-              body: JSON.stringify(state)
+              body: JSON.stringify(leanState)
             });
             if (res.ok) {
               cloudStatusIndicator.textContent = '• Cloud Synced';
@@ -465,15 +502,15 @@
           }
         }, 1200);
       } else {
-        cloudStatusIndicator.textContent = '• Saved Locally (Click "Cloud Sync" to link devices)';
-        cloudStatusIndicator.className = 'text-slate-400';
+        cloudStatusIndicator.textContent = '• Auto-Saved Locally';
+        cloudStatusIndicator.className = 'text-emerald-400 font-semibold';
       }
     }
 
     async function loadCloudStateOnStartup() {
+      loadSavedLocalState();
+
       if (cloudKey && cloudBinId) {
-        cloudStatusIndicator.textContent = '• Pulling from cloud...';
-        cloudStatusIndicator.className = 'text-amber-400 font-semibold';
         try {
           const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudBinId}/latest`, {
             headers: { 'X-Master-Key': cloudKey }
@@ -481,41 +518,26 @@
           if (res.ok) {
             const data = await res.json();
             const state = data.record;
-            if (state && state.searchData) {
-              applyLoadedState(state);
-              cloudStatusIndicator.textContent = '• Cloud Connected & Synced';
+            if (state) {
+              if (state.handledActions) handledActions = new Set(state.handledActions);
+              if (state.savedCycles) savedCycles = state.savedCycles;
+              if (state.targetAcos) targetAcos = state.targetAcos;
+              if (state.bleederClickThreshold) bleederClickThreshold = state.bleederClickThreshold;
+              
+              inputTargetAcos.value = targetAcos;
+              labelAcosTarget.textContent = `${targetAcos}%`;
+              inputBleederClicks.value = bleederClickThreshold;
+              labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
+              
+              cloudStatusIndicator.textContent = '• Cloud Synced';
               cloudStatusIndicator.className = 'text-emerald-400 font-semibold';
-              return;
+              render();
             }
           }
         } catch (err) {
-          console.warn('Failed to load from cloud, fallback to local', err);
+          console.warn('Could not reach cloud, using local state.');
         }
       }
-      // Fallback to local
-      loadSavedLocalState();
-    }
-
-    function applyLoadedState(state) {
-      searchData = state.searchData || [];
-      placementData = state.placementData || [];
-      handledActions = new Set(state.handledActions || []);
-      savedCycles = state.savedCycles || [];
-      targetAcos = state.targetAcos || 30;
-      bleederClickThreshold = state.bleederClickThreshold || 10;
-
-      inputTargetAcos.value = targetAcos;
-      labelAcosTarget.textContent = `${targetAcos}%`;
-      inputBleederClicks.value = bleederClickThreshold;
-      labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
-
-      if (searchData.length > 0) {
-        document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
-      }
-      if (placementData.length > 0) {
-        document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} placement records.`;
-      }
-      render();
     }
 
     function loadSavedLocalState() {
@@ -523,29 +545,63 @@
         const raw = localStorage.getItem(DB_KEY);
         if (!raw) return;
         const state = JSON.parse(raw);
-        applyLoadedState(state);
+        searchData = state.searchData || [];
+        placementData = state.placementData || [];
+        handledActions = new Set(state.handledActions || []);
+        savedCycles = state.savedCycles || [];
+        targetAcos = state.targetAcos || 30;
+        bleederClickThreshold = state.bleederClickThreshold || 10;
+
+        inputTargetAcos.value = targetAcos;
+        labelAcosTarget.textContent = `${targetAcos}%`;
+        inputBleederClicks.value = bleederClickThreshold;
+        labelBleederThreshold.textContent = `${bleederClickThreshold} clicks`;
+
+        if (searchData.length > 0) {
+          document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries (cached).`;
+        }
+        if (placementData.length > 0) {
+          document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} records (cached).`;
+        }
+        render();
       } catch (e) {}
     }
 
-    // Modal Events
+    // Modal Handling
     const cloudModal = document.getElementById('cloudModal');
     document.getElementById('btnOpenCloudModal').addEventListener('click', () => {
       document.getElementById('inputCloudKey').value = cloudKey;
       document.getElementById('inputCloudBinId').value = cloudBinId;
       cloudModal.classList.remove('hidden');
     });
-
-    document.getElementById('btnCancelCloud').addEventListener('click', () => {
-      cloudModal.classList.add('hidden');
-    });
-
-    document.getElementById('btnSaveCloud').addEventListener('click', async () => {
+    document.getElementById('btnCancelCloud').addEventListener('click', () => cloudModal.classList.add('hidden'));
+    document.getElementById('btnSaveCloud').addEventListener('click', () => {
       cloudKey = document.getElementById('inputCloudKey').value.trim();
       cloudBinId = document.getElementById('inputCloudBinId').value.trim();
       localStorage.setItem('CLOUD_SYNC_KEY', cloudKey);
       localStorage.setItem('CLOUD_SYNC_BIN_ID', cloudBinId);
       cloudModal.classList.add('hidden');
-      await loadCloudStateOnStartup();
+      triggerAutoSync();
+    });
+
+    const apiKeyModal = document.getElementById('apiKeyModal');
+    document.getElementById('btnOpenApiKeyModal').addEventListener('click', () => {
+      document.getElementById('inputApiKey').value = userApiKey;
+      apiKeyModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCancelApiKey').addEventListener('click', () => apiKeyModal.classList.add('hidden'));
+    document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+      userApiKey = document.getElementById('inputApiKey').value.trim();
+      localStorage.setItem('GEMINI_API_KEY', userApiKey);
+      apiKeyModal.classList.add('hidden');
+      const status = document.getElementById('aiModeStatus');
+      if (userApiKey) {
+        status.textContent = 'Gemini AI • Connected';
+        status.className = 'text-[10px] text-emerald-400 font-semibold';
+      } else {
+        status.textContent = 'Local Query Mode • (No API Key)';
+        status.className = 'text-[10px] text-slate-400';
+      }
     });
 
     // Navigation Tabs
@@ -557,14 +613,13 @@
         });
         tab.classList.add('nav-tab-active');
         tab.classList.remove('text-slate-400');
-
         const targetId = tab.dataset.tab;
         document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
         document.getElementById(targetId).classList.remove('hidden');
       });
     });
 
-    // Portfolio Filtering Pills
+    // Portfolio Filtering
     document.querySelectorAll('.portfolio-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         document.querySelectorAll('.portfolio-pill').forEach(p => {
@@ -578,7 +633,7 @@
       });
     });
 
-    // Search Term File Loader
+    // File Uploads
     document.getElementById('searchReportFile').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -596,7 +651,6 @@
           const portfolio = inferPortfolio(campaign, rawPortfolio);
           return { query, campaign, clicks, spend, orders, sales, portfolio, rawPortfolio };
         });
-
         document.getElementById('searchReportStatus').textContent = `Loaded ${searchData.length} queries.`;
         triggerAutoSync();
         render();
@@ -604,7 +658,6 @@
       reader.readAsText(file);
     });
 
-    // Placement File Loader
     document.getElementById('placementReportFile').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -623,7 +676,6 @@
           const portfolio = inferPortfolio(campaign, rawPortfolio);
           return { campaign, placement, spend, orders, sales, clicks, impressions, portfolio, rawPortfolio };
         });
-
         document.getElementById('placementReportStatus').textContent = `Loaded ${placementData.length} records.`;
         triggerAutoSync();
         render();
@@ -651,7 +703,6 @@
       const filteredPlacement = placementData.filter(d => currentPortfolio === 'ALL' || d.portfolio === currentPortfolio);
 
       let totalSpend = 0, totalSales = 0, totalOrders = 0, totalBleed = 0;
-
       filteredSearch.forEach(d => {
         totalSpend += d.spend;
         totalSales += d.sales;
@@ -745,9 +796,7 @@
         placementTbody.innerHTML = campaignKeys.map(cName => {
           const c = campaignsMap[cName];
           const tosAcos = c.tos && c.tos.sales > 0 ? ((c.tos.spend / c.tos.sales) * 100).toFixed(1) + '%' : '-';
-          const tosCvr = c.tos && c.tos.clicks > 0 ? ((c.tos.orders / c.tos.clicks) * 100).toFixed(1) + '%' : '-';
           const ppAcos = c.pp && c.pp.sales > 0 ? ((c.pp.spend / c.pp.sales) * 100).toFixed(1) + '%' : '-';
-          const ppCvr = c.pp && c.pp.clicks > 0 ? ((c.pp.orders / c.pp.clicks) * 100).toFixed(1) + '%' : '-';
 
           let recommendation = 'Maintain base bid';
           if (c.tos && c.pp && c.tos.clicks >= 10 && c.pp.clicks >= 10) {
@@ -766,8 +815,8 @@
           return `
             <tr class="${isDone ? 'handled-row' : ''}">
               <td class="py-2.5 px-3 text-slate-200 font-semibold text-[11px]">${escapeHtml(cName)}</td>
-              <td class="py-2.5 px-3 text-sky-400">ACoS: ${tosAcos} | CVR: ${tosCvr}</td>
-              <td class="py-2.5 px-3 text-slate-400">ACoS: ${ppAcos} | CVR: ${ppCvr}</td>
+              <td class="py-2.5 px-3 text-sky-400">ACoS: ${tosAcos}</td>
+              <td class="py-2.5 px-3 text-slate-400">ACoS: ${ppAcos}</td>
               <td class="py-2.5 px-3 text-emerald-300 font-semibold text-[11px]">${recommendation}</td>
               <td class="py-2.5 px-3 text-right">
                 <button onclick="toggleAction('${escapeHtml(actionKey)}')" class="text-[11px] px-2.5 py-1 rounded font-semibold ${isDone ? 'bg-slate-700 text-slate-300' : 'bg-sky-950 text-sky-200 border border-sky-800 hover:bg-sky-900'}">
@@ -782,6 +831,7 @@
       renderCycles();
     }
 
+    // Advanced 14-Day Cycle Analysis Renderer
     function renderCycles() {
       const container = document.getElementById('cycleHistoryContainer');
       document.getElementById('badgeCycles').textContent = savedCycles.length;
@@ -792,20 +842,84 @@
       }
 
       container.innerHTML = savedCycles.map((cy, idx) => {
+        const cycleNum = savedCycles.length - idx;
+        const prevCycle = savedCycles[idx + 1]; // chronologically preceding cycle
+        
+        // Compute Deltas
+        let deltaSpendBadge = '', deltaSalesBadge = '', deltaAcosBadge = '', deltaCpaBadge = '';
+        const currentCpa = cy.orders > 0 ? (cy.spend / cy.orders) : 0;
+        const bleederWastePct = cy.spend > 0 ? ((cy.bleederSpend || 0) / cy.spend * 100).toFixed(1) : 0;
+
+        if (prevCycle) {
+          const prevCpa = prevCycle.orders > 0 ? (prevCycle.spend / prevCycle.orders) : 0;
+          
+          const spendDiff = cy.spend - prevCycle.spend;
+          const salesDiff = cy.sales - prevCycle.sales;
+          const acosDiff = parseFloat(cy.acos) - parseFloat(prevCycle.acos);
+          const cpaDiff = currentCpa - prevCpa;
+
+          // Spend Delta Badge
+          deltaSpendBadge = spendDiff <= 0 
+            ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↓ $${Math.abs(spendDiff).toFixed(0)}</span>` 
+            : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↑ $${spendDiff.toFixed(0)}</span>`;
+
+          // Sales Delta Badge
+          deltaSalesBadge = salesDiff >= 0 
+            ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↑ $${salesDiff.toFixed(0)}</span>` 
+            : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↓ $${Math.abs(salesDiff).toFixed(0)}</span>`;
+
+          // ACoS Delta Badge
+          deltaAcosBadge = acosDiff <= 0 
+            ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↓ ${Math.abs(acosDiff).toFixed(1)}%</span>` 
+            : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↑ ${acosDiff.toFixed(1)}%</span>`;
+
+          // CPA Delta Badge
+          deltaCpaBadge = cpaDiff <= 0
+            ? `<span class="text-emerald-400 text-[10px] ml-1 font-sans">↓ $${Math.abs(cpaDiff).toFixed(2)}</span>`
+            : `<span class="text-rose-400 text-[10px] ml-1 font-sans">↑ $${cpaDiff.toFixed(2)}</span>`;
+        }
+
         return `
-          <div class="bg-slate-950/80 border border-slate-800 rounded p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-            <div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 hover:border-slate-700 transition">
+            <div class="space-y-1.5">
               <div class="flex items-center gap-2">
-                <span class="bg-indigo-600/30 text-indigo-300 border border-indigo-700/50 text-[11px] font-bold px-2 py-0.5 rounded">Cycle ${savedCycles.length - idx}</span>
+                <span class="bg-indigo-600/30 text-indigo-300 border border-indigo-700/60 text-[11px] font-bold px-2.5 py-0.5 rounded font-mono">Cycle ${cycleNum}</span>
                 <span class="text-xs font-semibold text-white">${cy.date}</span>
+                ${idx === 0 ? '<span class="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] px-1.5 py-0.2 rounded font-semibold font-mono">Latest Review</span>' : ''}
               </div>
-              <p class="text-xs text-slate-400 mt-1">Actions Locked: <span class="text-emerald-400 font-bold">${cy.actionsCount}</span> | Bleeders Identified: <span class="text-rose-400 font-bold">${cy.bleederCount}</span> | Harvest Winners: <span class="text-emerald-400 font-bold">${cy.harvestCount}</span></p>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 font-sans">
+                <span>Actions Locked: <strong class="text-emerald-400 font-mono">${cy.actionsCount}</strong></span>
+                <span>Bleeder Target Cut: <strong class="text-rose-400 font-mono">${cy.bleederCount}</strong> (${bleederWastePct}% waste)</span>
+                <span>Harvest Candidates: <strong class="text-emerald-400 font-mono">${cy.harvestCount}</strong></span>
+              </div>
             </div>
-            <div class="flex items-center gap-4 text-xs font-mono">
-              <div><span class="text-slate-500 block text-[10px]">SPEND</span><span class="text-white font-bold">$${cy.spend.toFixed(2)}</span></div>
-              <div><span class="text-slate-500 block text-[10px]">SALES</span><span class="text-white font-bold">$${cy.sales.toFixed(2)}</span></div>
-              <div><span class="text-slate-500 block text-[10px]">ORDERS</span><span class="text-white font-bold">${cy.orders}</span></div>
-              <div><span class="text-slate-500 block text-[10px]">ACOS</span><span class="text-emerald-400 font-bold">${cy.acos}%</span></div>
+
+            <!-- Quantitative Comparison Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono bg-slate-900/60 p-2.5 rounded border border-slate-800/80 w-full lg:w-auto">
+              <div>
+                <span class="text-slate-500 block text-[10px] font-sans">SPEND</span>
+                <span class="text-white font-bold">$${cy.spend.toFixed(0)}</span>
+                ${deltaSpendBadge}
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px] font-sans">SALES</span>
+                <span class="text-white font-bold">$${cy.sales.toFixed(0)}</span>
+                ${deltaSalesBadge}
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px] font-sans">ORDERS</span>
+                <span class="text-white font-bold">${cy.orders}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px] font-sans">ACOS</span>
+                <span class="text-emerald-400 font-bold">${cy.acos}%</span>
+                ${deltaAcosBadge}
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[10px] font-sans">CPA (PER ORDER)</span>
+                <span class="text-sky-300 font-bold">$${currentCpa.toFixed(2)}</span>
+                ${deltaCpaBadge}
+              </div>
             </div>
           </div>
         `;
@@ -823,13 +937,16 @@
       return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
 
-    // Save Cycle Snapshot
+    // Save Cycle Snapshot with Bleeder Spend Breakdown
     document.getElementById('btnSaveCycle').addEventListener('click', () => {
-      let totalSpend = 0, totalSales = 0, totalOrders = 0;
-      searchData.forEach(d => {
-        totalSpend += d.spend;
-        totalSales += d.sales;
+      let totalSpend = 0, totalSales = 0, totalOrders = 0, totalBleederSpend = 0;
+      searchData.forEach(d => { 
+        totalSpend += d.spend; 
+        totalSales += d.sales; 
         totalOrders += d.orders;
+        if (d.orders === 0 && d.clicks >= bleederClickThreshold) {
+          totalBleederSpend += d.spend;
+        }
       });
 
       const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
@@ -842,6 +959,7 @@
         orders: totalOrders,
         acos: totalSales > 0 ? ((totalSpend / totalSales) * 100).toFixed(1) : '0.0',
         bleederCount: bleeders.length,
+        bleederSpend: totalBleederSpend,
         harvestCount: winners.length,
         actionsCount: handledActions.size
       };
@@ -849,7 +967,7 @@
       savedCycles.unshift(cycle);
       triggerAutoSync();
       renderCycles();
-      alert(`Cycle saved & synced to cloud! Recorded: $${totalSpend.toFixed(2)} spend, $${totalSales.toFixed(2)} sales.`);
+      alert(`Cycle snapshot saved and synced! Recorded: $${totalSpend.toFixed(2)} spend, $${totalSales.toFixed(2)} sales, and ${handledActions.size} handled actions.`);
     });
 
     document.getElementById('btnClearCycles').addEventListener('click', () => {
@@ -861,7 +979,7 @@
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
-      if (confirm('Reset entire dashboard and clear all stored data?')) {
+      if (confirm('Reset entire dashboard and clear stored reports?')) {
         localStorage.removeItem(DB_KEY);
         searchData = [];
         placementData = [];
@@ -874,7 +992,47 @@
       }
     });
 
-    // Copy Negatives
+    document.getElementById('btnExportSync').addEventListener('click', () => {
+      const payload = {
+        exportDate: new Date().toISOString(),
+        targetAcos,
+        bleederClickThreshold,
+        handledActions: Array.from(handledActions),
+        savedCycles,
+        searchData,
+        placementData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ppc_sync_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importSyncInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const snapshot = JSON.parse(evt.target.result);
+          searchData = snapshot.searchData || [];
+          placementData = snapshot.placementData || [];
+          handledActions = new Set(snapshot.handledActions || []);
+          savedCycles = snapshot.savedCycles || [];
+          targetAcos = snapshot.targetAcos || 30;
+          bleederClickThreshold = snapshot.bleederClickThreshold || 10;
+          triggerAutoSync();
+          render();
+        } catch(err) {
+          alert('Invalid file format.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
     document.getElementById('btnCopyNegatives').addEventListener('click', () => {
       const bleeders = searchData
         .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders === 0 && d.clicks >= bleederClickThreshold)
@@ -882,10 +1040,9 @@
         .map(d => d.query);
       const unique = Array.from(new Set(bleeders));
       if (unique.length === 0) return alert('No unhandled negative targets to copy.');
-      navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} negative exact terms to clipboard.`));
+      navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} terms.`));
     });
 
-    // Copy Harvest
     document.getElementById('btnCopyHarvest').addEventListener('click', () => {
       const winners = searchData
         .filter(d => (currentPortfolio === 'ALL' || d.portfolio === currentPortfolio) && d.orders >= 2 && ((d.spend / (d.sales || 1)) * 100) <= targetAcos)
@@ -893,34 +1050,162 @@
         .map(d => d.query);
       const unique = Array.from(new Set(winners));
       if (unique.length === 0) return alert('No unhandled harvest terms to copy.');
-      navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} harvest terms to clipboard.`));
+      navigator.clipboard.writeText(unique.join('\n')).then(() => alert(`Copied ${unique.length} terms.`));
     });
 
-    // Sample Data Loader
     document.getElementById('btnLoadSample').addEventListener('click', () => {
       searchData = [
         { query: 'waterproof headphones for swimming', campaign: 'BCE-SP-Discovery', clicks: 24, spend: 32.50, orders: 3, sales: 149.97, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
         { query: 'over ear gym bluetooth earbuds', campaign: 'BCE-SP-Discovery', clicks: 14, spend: 19.80, orders: 0, sales: 0, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
-        { query: 'swimming bone conduction earphones', campaign: 'BCE-SP-Exact-Top', clicks: 38, spend: 52.00, orders: 5, sales: 249.95, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
         { query: 'dungeness crab snare 6 loop', campaign: 'CS-SP-Exact-Snares', clicks: 42, spend: 38.00, orders: 7, sales: 189.00, portfolio: 'FISH', rawPortfolio: 'Crab Snare' },
-        { query: 'cheap freshwater plastic lures', campaign: 'CS-SP-CatchAll', clicks: 12, spend: 14.50, orders: 0, sales: 0, portfolio: 'FISH', rawPortfolio: 'Crab Snare' },
-        { query: 'surf fishing casting cannon trigger', campaign: 'CC-SP-Manual', clicks: 18, spend: 21.00, orders: 2, sales: 58.00, portfolio: 'FISH', rawPortfolio: 'CAST CANNON' }
+        { query: 'cheap freshwater plastic lures', campaign: 'CS-SP-CatchAll', clicks: 12, spend: 14.50, orders: 0, sales: 0, portfolio: 'FISH', rawPortfolio: 'Crab Snare' }
       ];
-
       placementData = [
-        { campaign: 'BCE-SP-Exact-Top', placement: 'Top of Search on-Amazon', spend: 34.00, orders: 4, sales: 199.96, clicks: 22, impressions: 4200, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
-        { campaign: 'BCE-SP-Exact-Top', placement: 'Detail Page on-Amazon', spend: 18.00, orders: 1, sales: 49.99, clicks: 16, impressions: 5800, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
-        { campaign: 'CS-SP-Exact-Snares', placement: 'Top of Search on-Amazon', spend: 28.00, orders: 6, sales: 162.00, clicks: 30, impressions: 6100, portfolio: 'FISH', rawPortfolio: 'Crab Snare' },
-        { campaign: 'CS-SP-Exact-Snares', placement: 'Detail Page on-Amazon', spend: 10.00, orders: 1, sales: 27.00, clicks: 12, impressions: 3900, portfolio: 'FISH', rawPortfolio: 'Crab Snare' }
+        { campaign: 'BCE-SP-Discovery', placement: 'Top of Search on-Amazon', spend: 34.00, orders: 4, sales: 199.96, clicks: 22, impressions: 4200, portfolio: 'SWIM', rawPortfolio: 'Bone Conduction Earphones' },
+        { campaign: 'CS-SP-Exact-Snares', placement: 'Top of Search on-Amazon', spend: 28.00, orders: 6, sales: 162.00, clicks: 30, impressions: 6100, portfolio: 'FISH', rawPortfolio: 'Crab Snare' }
       ];
 
-      document.getElementById('searchReportStatus').textContent = 'Loaded 6 sample queries.';
-      document.getElementById('placementReportStatus').textContent = 'Loaded 4 sample placement records.';
+      // Load two sample cycles so user can see comparative deltas immediately
+      savedCycles = [
+        {
+          date: 'Nov 23, 2026',
+          spend: 104.80,
+          sales: 338.97,
+          orders: 10,
+          acos: '30.9',
+          bleederCount: 2,
+          bleederSpend: 34.30,
+          harvestCount: 2,
+          actionsCount: 4
+        },
+        {
+          date: 'Nov 09, 2026',
+          spend: 142.50,
+          sales: 310.00,
+          orders: 8,
+          acos: '46.0',
+          bleederCount: 6,
+          bleederSpend: 62.00,
+          harvestCount: 1,
+          actionsCount: 7
+        }
+      ];
+
+      document.getElementById('searchReportStatus').textContent = 'Loaded sample queries.';
+      document.getElementById('placementReportStatus').textContent = 'Loaded sample placement records.';
       triggerAutoSync();
       render();
     });
 
-    // Start loading process
+    // ==========================================
+    // AI CHAT WIDGET & CYCLE AUDITOR
+    // ==========================================
+    const chatToggleBtn = document.getElementById('chatToggleBtn');
+    const chatCloseBtn = document.getElementById('chatCloseBtn');
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    const chatLog = document.getElementById('chatLog');
+
+    chatToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      chatBox.classList.toggle('hidden');
+    });
+    chatCloseBtn.addEventListener('click', () => chatBox.classList.add('hidden'));
+
+    // Trigger AI analysis directly from Cycle History tab
+    document.getElementById('btnAiAnalyzeCycles').addEventListener('click', () => {
+      chatBox.classList.remove('hidden');
+      chatInput.value = "Analyze our 14-day cycle history. Compare recent cycles, evaluate CPA and ACoS trends, and give 3 strategic next steps.";
+      handleChatSend();
+    });
+
+    function appendMessage(sender, text, isHtml = false) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = sender === 'user' 
+        ? 'bg-emerald-950/80 border border-emerald-800/60 p-2.5 rounded-lg text-emerald-100 ml-6 text-right' 
+        : 'bg-slate-800/80 border border-slate-700/60 p-2.5 rounded-lg text-slate-200 mr-6 leading-relaxed';
+      if (isHtml) msgDiv.innerHTML = text;
+      else msgDiv.textContent = text;
+      chatLog.appendChild(msgDiv);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return msgDiv;
+    }
+
+    async function handleChatSend() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendMessage('user', text);
+      chatInput.value = '';
+
+      if (userApiKey) {
+        const loadingDiv = appendMessage('assistant', 'Thinking...');
+        try {
+          let totalSpend = 0, totalSales = 0, totalOrders = 0;
+          searchData.forEach(d => { totalSpend += d.spend; totalSales += d.sales; totalOrders += d.orders; });
+          const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold).slice(0, 5).map(b => b.query).join(', ');
+
+          // Pass structured cycle history to Gemini
+          const cyclesSummary = savedCycles.map((c, i) => 
+            `Cycle ${savedCycles.length - i} (${c.date}): Spend: $${c.spend.toFixed(2)}, Sales: $${c.sales.toFixed(2)}, Orders: ${c.orders}, ACoS: ${c.acos}%, Bleeders: ${c.bleederCount}, Bleeder Spend: $${(c.bleederSpend||0).toFixed(2)}, Actions: ${c.actionsCount}`
+          ).join('\n');
+
+          const systemPrompt = `You are an expert Amazon PPC Strategic Consultant for Fishernomics (crabbing/surf fishing gear) and ELYXFUL (swimming bone-conduction earphones).
+Current Active Cycle Data: Total Spend: $${totalSpend.toFixed(2)}, Sales: $${totalSales.toFixed(2)}, Orders: ${totalOrders}, Top bleeders: ${bleeders || 'None'}.
+Recorded 14-Day Cycle Snapshots:
+${cyclesSummary || 'No past cycle snapshots saved yet.'}
+
+Provide concise, analytical, bullet-pointed evaluations. When auditing cycles, highlight CPA improvements, bleeder reduction velocity, and specific bid/budget adjustments.`;
+          
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userApiKey}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'x-goog-api-key': userApiKey
+            },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nUser Question: ${text}` }] }]
+            })
+          });
+          const data = await res.json();
+          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
+          loadingDiv.innerHTML = reply.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        } catch(err) {
+          loadingDiv.innerHTML = `<span class="text-rose-400">Error connecting to Gemini API. Check your key.</span>`;
+        }
+      } else {
+        // Fallback local query parser
+        const q = text.toLowerCase();
+        if (q.includes('cycle') || q.includes('history') || q.includes('trend')) {
+          if (savedCycles.length < 2) {
+            appendMessage('assistant', `You currently have ${savedCycles.length} cycle recorded. You need at least 2 saved cycles to compare velocity. Connect a Gemini API key for automated strategic commentary.`);
+          } else {
+            const cLatest = savedCycles[0];
+            const cPrev = savedCycles[1];
+            const spendDelta = cLatest.spend - cPrev.spend;
+            const acosDelta = (parseFloat(cLatest.acos) - parseFloat(cPrev.acos)).toFixed(1);
+            appendMessage('assistant', `<strong>Cycle Comparative Summary:</strong><br>• Spend shifted by <strong>${spendDelta >= 0 ? '+$' : '-$'}${Math.abs(spendDelta).toFixed(2)}</strong>.<br>• ACoS shifted by <strong>${acosDelta}%</strong> (from ${cPrev.acos}% to ${cLatest.acos}%).<br>• Connect your Gemini API Key in the top right to generate a full diagnostic report.`);
+          }
+        } else if (q.includes('bleeder') || q.includes('waste')) {
+          const bleeders = searchData.filter(d => d.orders === 0 && d.clicks >= bleederClickThreshold);
+          appendMessage('assistant', `Found ${bleeders.length} bleeders with click cutoff ≥ ${bleederClickThreshold}. Set an API key in the top right to enable AI analysis.`);
+        } else {
+          appendMessage('assistant', `Loaded ${searchData.length} search records and ${savedCycles.length} saved cycles. Set an API key in the top right to enable AI analysis.`);
+        }
+      }
+    }
+
+    chatSendBtn.addEventListener('click', handleChatSend);
+    chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleChatSend(); });
+
+    document.querySelectorAll('.quick-prompt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chatInput.value = btn.dataset.q;
+        handleChatSend();
+      });
+    });
+
     loadCloudStateOnStartup();
   </script>
 </body>
