@@ -1173,26 +1173,50 @@ ${cyclesSummary || 'Baseline cycle'}
 
 VOICE & TONE GUIDELINES:
 - Talk like a sharp, grounded business partner—authentic, direct, collaborative, with a touch of wit and realistic optimism.
-- Speak in plain, natural sentences instead of sounding like a robotic textbook or generic corporate memo. Never pad answers.
-- Balance empathy with candor: validate what's going well, but call out wasted spend, high ACoS, or risky bids directly.
-- Use bolding for key figures and actions. Keep paragraphs concise, punchy, and conversational.`;
-          
+- Speak in plain, natural sentences instead of sounding like a robotic textbook or generic corporate memo.
+- If asked casual greetings like "what's up", summarize the active status in 3 quick bullet highlights (The Good, The Leak, The Play).
+- Balance empathy with candor: validate what's working, but call out wasted spend, high ACoS, or risky bids directly.
+- Use bolding for key figures and actions.`;
+
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userApiKey}`;
           const res = await fetch(endpoint, {
             method: 'POST',
-            headers: { 
-              'Content-Type': 'application/json',
-              'x-goog-api-key': userApiKey
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nUser Question: ${text}` }] }]
+              systemInstruction: {
+                parts: [{ text: systemPrompt }]
+              },
+              contents: [
+                {
+                  role: 'user',
+                  parts: [{ text: text }]
+                }
+              ],
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 800
+              }
             })
           });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error?.message || `HTTP ${res.status}`);
+          }
+
           const data = await res.json();
-          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
+          const candidate = data.candidates?.[0];
+          const reply = candidate?.content?.parts?.[0]?.text;
+
+          if (!reply) {
+            const reason = candidate?.finishReason || 'Unknown';
+            loadingDiv.innerHTML = `<span class="text-rose-400">Empty response from model (Reason: ${reason}). Try asking a specific question like "Audit my bleeders".</span>`;
+            return;
+          }
+
           loadingDiv.innerHTML = reply.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         } catch(err) {
-          loadingDiv.innerHTML = `<span class="text-rose-400">Error connecting to Gemini API. Check your key.</span>`;
+          loadingDiv.innerHTML = `<span class="text-rose-400">Error connecting to Gemini API: ${escapeHtml(err.message)}</span>`;
         }
       } else {
         const q = text.toLowerCase();
